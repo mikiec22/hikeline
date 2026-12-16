@@ -40,6 +40,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .shareimg{max-width:260px;width:100%;border-radius:8px;margin:10px 0;border:2px solid var(--line)}
 .stb{margin:10px 0 14px;padding:10px 12px;border:2px solid var(--gold);border-radius:6px;font-size:15px;line-height:1.5}.stb:empty{display:none}.stb b{color:light-dark(#a66b00,var(--gold))}.stb span{opacity:.8}
 .mvpt{font:400 10px 'Press Start 2P',monospace;background:var(--gold);color:#1a1300;padding:3px 5px;border-radius:3px;vertical-align:2px}.lbt tr.mvp td{color:light-dark(#7a5200,var(--gold));font-weight:700}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px}.pager span{font-size:14px;opacity:.85}
+.pager button{font:400 10px 'Press Start 2P',monospace;min-height:40px;padding:0 12px;background:transparent;color:inherit;border:2px solid #2c4a68;border-radius:4px}.pager button:disabled{opacity:.35}
+.lbt tr.gap td{text-align:center;font-size:12px;opacity:.6;padding:6px 0;border-top:2px dashed #2c4a68}
 </style>
 </head>
 <body>
@@ -814,20 +817,44 @@ function openAcct(view){
 }
 // --- leaderboard dialog
 let LB={m:'daily',p:'today'};
+const LBPAGE=25,LBMAX=100;
 async function renderLb(){
  ['lbMode','lbPeriod'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===(id==='lbMode'?LB.m:LB.p))));
  const body=$('lbBody');
  if(!LIVE()){const st=store.get('stats:'+LB.m);body.innerHTML='<p>The public leaderboard is coming soon.</p>'+(st?`<p class="alt">Your ${MNAME(LB.m)} on this device: ${st.played} played, best ${st.best} pts, streak ${st.streak}.</p>`:'');return}
  body.innerHTML='<p class="alt">Loading…</p>';
- let rows=[];
- if(LB.p==='today'){const q=f=>sb.from('scores').select('points,yards,grid,profiles('+f+')').eq('mode',LB.m).eq('game_day',today).order('points',{ascending:false}).order('yards',{ascending:false}).limit(50);
+ let rows=[],me=null;const today_=LB.p==='today';
+ if(today_){const q=f=>sb.from('scores').select('points,yards,grid,user_id,profiles('+f+')').eq('mode',LB.m).eq('game_day',today).order('points',{ascending:false}).order('yards',{ascending:false}).limit(LBMAX);
   let {data,error}=await q('username,is_guest');if(error)({data}=await q('username'));
-  rows=(data||[]).map(r=>({u:r.profiles&&r.profiles.username,gu:r.profiles&&r.profiles.is_guest,a:r.points,b:r.yards,g:r.grid}))}
- else{const q=f=>sb.from('leaderboard_alltime').select(f).eq('mode',LB.m).order('total_points',{ascending:false}).limit(50);
+  rows=(data||[]).map(r=>({u:r.profiles&&r.profiles.username,gu:r.profiles&&r.profiles.is_guest,a:r.points,b:r.yards,g:r.grid,id:r.user_id}));
+  if(USER&&!rows.some(r=>r.id===USER.id)){
+   const {data:mine}=await sb.from('scores').select('points,yards,grid').eq('mode',LB.m).eq('game_day',today).eq('user_id',USER.id).maybeSingle();
+   if(mine){const {count}=await sb.from('scores').select('id',{count:'exact',head:true}).eq('mode',LB.m).eq('game_day',today).or(`points.gt.${mine.points},and(points.eq.${mine.points},yards.gt.${mine.yards})`);
+    me={u:UNAME,gu:GUEST,a:mine.points,b:mine.yards,g:mine.grid,rank:(count||0)+1}}}}
+ else{const q=f=>sb.from('leaderboard_alltime').select(f).eq('mode',LB.m).order('total_points',{ascending:false}).limit(LBMAX);
   let {data,error}=await q('username,is_guest,total_points,total_yards,games');if(error)({data}=await q('username,total_points,total_yards,games'));
-  rows=(data||[]).map(r=>({u:r.username,gu:r.is_guest,a:r.total_points,b:r.games,g:''}))}
+  rows=(data||[]).map(r=>({u:r.username,gu:r.is_guest,a:r.total_points,b:r.games,g:''}));
+  if(UNAME&&!rows.some(r=>r.u===UNAME)){
+   const {data:mine}=await sb.from('leaderboard_alltime').select('total_points,games').eq('mode',LB.m).eq('username',UNAME).maybeSingle();
+   if(mine){const {count}=await sb.from('leaderboard_alltime').select('username',{count:'exact',head:true}).eq('mode',LB.m).gt('total_points',mine.total_points);
+    me={u:UNAME,gu:GUEST,a:mine.total_points,b:mine.games,g:'',rank:(count||0)+1}}}}
  if(!rows.length){body.innerHTML='<p>No scores yet. Be the first.</p>';return}
- body.innerHTML=`<table class="lbt"><thead><tr><th>#</th><th>Player</th><th>${LB.p==='today'?'Plays':''}</th><th class="n">Pts</th><th class="n">${LB.p==='today'?'Yds':'Games'}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.u===UNAME?'me':''}${i===0?' mvp':''}"><td>${i===0?'🏆':i+1}</td><td>${i===0?'<span class="mvpt">MVP</span> ':''}${esc(r.u||'?')}${r.gu?' <span class="gtag">guest</span>':''}</td><td>${esc(r.g)}</td><td class="n">${r.a}</td><td class="n">${r.b}</td></tr>`).join('')}</tbody></table>`;
+ const myIdx=rows.findIndex(r=>today_?USER&&r.id===USER.id:r.u===UNAME);
+ LB.rows=rows;LB.me=me||(myIdx>=0?{...rows[myIdx],rank:myIdx+1}:null);LB.pg=0;
+ drawLbPage();
+}
+function drawLbPage(){
+ const rows=LB.rows,pages=Math.ceil(rows.length/LBPAGE),pg=Math.min(LB.pg,pages-1),today_=LB.p==='today';
+ const tr=(r,rank,cls)=>`<tr class="${cls}${rank===1?' mvp':''}"><td>${rank===1?'🏆':rank}</td><td>${rank===1?'<span class="mvpt">MVP</span> ':''}${esc(r.u||'?')}${r.gu?' <span class="gtag">guest</span>':''}</td><td>${esc(r.g)}</td><td class="n">${r.a}</td><td class="n">${r.b}</td></tr>`;
+ const isMe=r=>today_?(USER&&r.id===USER.id):r.u===UNAME;
+ const slice=rows.slice(pg*LBPAGE,pg*LBPAGE+LBPAGE);
+ let html=slice.map((r,i)=>tr(r,pg*LBPAGE+i+1,isMe(r)?'me':'')).join('');
+ const me=LB.me;
+ if(me&&!slice.some(isMe))html+=`<tr class="gap"><td colspan="5">You</td></tr>`+tr(me,me.rank,'me');
+ const from=pg*LBPAGE+1,to=pg*LBPAGE+slice.length;
+ $('lbBody').innerHTML=`<table class="lbt"><thead><tr><th>#</th><th>Player</th><th>${today_?'Plays':''}</th><th class="n">Pts</th><th class="n">${today_?'Yds':'Games'}</th></tr></thead><tbody>${html}</tbody></table>`+
+  (pages>1?`<div class="pager"><button id="lbPrev" ${pg===0?'disabled':''}>‹ PREV</button><span>${from}–${to}${rows.length>=LBMAX?' of top '+LBMAX:' of '+rows.length}</span><button id="lbNext" ${pg>=pages-1?'disabled':''}>NEXT ›</button></div>`:'');
+ if(pages>1){$('lbPrev').onclick=()=>{LB.pg=pg-1;drawLbPage();$('lbBody').scrollIntoView({block:'start'})};$('lbNext').onclick=()=>{LB.pg=pg+1;drawLbPage();$('lbBody').scrollIntoView({block:'start'})}}
 }
 function openLb(m,p){LB={m:m||MODE,p:p||'today'};const d=$('lbDlg');if(!d.open)try{d.showModal()}catch(e){};renderLb()}
 $('lbMode').onclick=e=>{const b=e.target.closest('button');if(b){LB.m=b.dataset.v;renderLb()}};
