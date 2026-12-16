@@ -36,6 +36,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .gtag{font-size:10px;opacity:.6;font-weight:400}
+.pct{font-size:17px;margin:4px 0 14px}.pct:empty{display:none}.pct b{color:light-dark(#a66b00,var(--gold));font-size:22px}
 </style>
 </head>
 <body>
@@ -182,6 +183,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <section class="wrap res hidden" id="resSec">
  <h2 id="resHead">FINAL</h2>
  <div class="total"><b id="totPts">0</b><span id="totSub">points</span></div>
+ <p class="pct" id="pctMsg"></p>
  <div id="rows"></div>
  <h3 class="allh">Every possible answer</h3>
  <p class="alt">Tap a question to see every correct answer, its rarity, and how many yards it was worth.</p>
@@ -603,6 +605,7 @@ function renderAllAnswers(res){
  }));
 }
 function show(res,practice){
+ if($('pctMsg'))$('pctMsg').innerHTML='';
  $('infoBox').classList.add('hidden');$('playArea').classList.add('hidden');$('resSec').classList.remove('hidden');
  const tot=res.reduce((a,r)=>a+(r.td?7:0)+(r.fg?3:0),0),tds=res.filter(r=>r.td).length,yds=res.reduce((a,r)=>a+r.y,0);
  $('resHead').textContent=practice?'PRACTICE FINAL':tot>=21?'HALL OF FAME DAY':tot>=10?'PRO BOWL EFFORT':'FINAL WHISTLE';
@@ -686,7 +689,15 @@ async function postPending(){
 async function myRank(m){
  const res=store.get('day:'+m+':'+today);if(!res||!LIVE())return null;const me=summary(res);
  const {data}=await sb.from('scores').select('points,yards').eq('mode',m).eq('game_day',today).limit(5000);
- if(!data)return null;const better=data.filter(r=>r.points>me.points||(r.points===me.points&&r.yards>me.yards)).length;return [better+1,data.length];
+ if(!data)return null;const better=data.filter(r=>r.points>me.points||(r.points===me.points&&r.yards>me.yards)).length;
+ const worse=data.filter(r=>r.points<me.points||(r.points===me.points&&r.yards<me.yards)).length;
+ showPct(worse,data.length);return [better+1,data.length];
+}
+function showPct(worse,total){
+ const el=$('pctMsg');if(!el)return;
+ if(total<=1){el.innerHTML="You're the first to finish today's game. <b>Set the bar.</b>";return}
+ const pct=Math.round(100*worse/(total-1));
+ el.innerHTML=`You did better than <b>${pct}%</b> of players today`+(pct>=90?' 🔥':pct>=50?' 💪':'');
 }
 async function renderPost(){
  const el=$('postMsg');if(!el||$('resSec').classList.contains('hidden'))return;
