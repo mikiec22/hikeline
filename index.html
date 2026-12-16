@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hikeline daily football trivia</title>
 <meta name="claude:search" content="Hikeline is a daily pro football trivia game drawn like a retro 8-bit football video game, seen from above the field. Each play is one trivia question with a 35-second play clock; type a player who fits, pick from autocomplete suggestions, and rarer answers gain more yards until you score a touchdown. It resembles classic pixel football games like Tecmo Bowl crossed with daily puzzles like Wordle.">
+<meta name="google-adsense-account" content="ca-pub-3082696040545426">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3082696040545426" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -176,7 +178,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </section>
 
 <style>
-.ad{margin:8px auto 24px;max-width:728px;min-height:90px;border:2px dashed var(--line);border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.ad:empty{display:none}.ad{margin:8px auto 24px;max-width:728px;min-height:90px;border:2px dashed var(--line);border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:13px}
 footer{background:var(--night);color:#9fb3c8;font-size:14px}
 footer .wrap{padding-block:20px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 footer a{color:var(--gold)}
@@ -188,8 +190,8 @@ dialog ol{padding-left:20px}dialog li{margin:6px 0}
 .tier{display:inline-block;font:400 9px/1 'Press Start 2P',monospace;padding:5px 6px;border-radius:3px;color:#111;white-space:nowrap}
 .t1{background:#adb5bd}.t2{background:#40c057}.t3{background:#339af0;color:#fff}.t4{background:#be4bdb;color:#fff}.t5{background:#fab005}
 </style>
-<div class="wrap"><div class="ad" aria-label="Advertisement space">Ad space · 728×90</div></div>
-<footer><div class="wrap"><span>A new game every night at 12 a.m. Eastern.</span><span>Not affiliated with any league or team. <a href="#" id="tipLink">Buy me a coffee</a></span></div></footer>
+<div class="wrap"><div class="ad" id="adTop"></div></div>
+<footer><div class="wrap"><span>A new game every night at 12 a.m. Eastern.</span><span>Not affiliated with any league or team.</span><span><a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></span></div></footer>
 
 <dialog id="acctDlg" aria-label="Account">
  <h2 id="acctTitle">SIGN IN</h2>
@@ -561,7 +563,7 @@ $('form').addEventListener('submit',submit);
 $('guess').addEventListener('input',renderSug);
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('guess').value=b.dataset.n;$('sug').innerHTML='';$('guess').focus()});
 $('practiceBtn').onclick=()=>start(true);
-$('tipLink').href=TIP_URL;
+
 $('howBtn').onclick=()=>$('how').showModal();$('closeHow').onclick=()=>$('how').close();
 formation(START,true);requestAnimationFrame(frame);
 setInterval(()=>{
