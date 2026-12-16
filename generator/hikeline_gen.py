@@ -162,6 +162,9 @@ def load_nflverse(folder):
                 yr, rd = col(row, 'season'), col(row, 'round')
                 fr = franchise(col(row, 'team'), yr)
                 if yr and rd and fr: rec['drafted'] = (int(yr), int(rd), fr)
+                if col(row, 'pfr_player_id'): rec['pfr'] = col(row, 'pfr_player_id')
+                if yr and rd and col(row, 'pick'):
+                    rec['pick'] = (int(yr), int(rd), int(col(row, 'pick')), POS.get((col(row, 'position') or '').upper()), (col(row, 'college') or '').strip())
                 pos = POS.get((col(row, 'position') or '').upper())
                 if pos: rec['pos'].add(pos)
                 if col(row, 'college') and not rec['college']: rec['college'] = col(row, 'college').strip()
@@ -248,6 +251,7 @@ def scope_of(qid):
     if p[0] in ('tpd',): return [(p[1], int(p[3]))]
     if p[0] in ('td',): return [(p[1], int(p[2]))]
     if p[0] in ('pair', 'de'): return [(p[1], None), (p[2], None)]
+    if p[0] in ('ts', 'gt'): return [(p[1], None)]
     return []
 
 def tiers(pids, P, scope=()):
@@ -366,10 +370,12 @@ def templates(P, local=False):
     return Q
 
 # ---------------------------------------------------------------- build
+EXTRA_Q = []   # stat-based templates (stats_gen.py), filled in main() when --stats is given
+
 def build(P, lo, hi, local=False):
     names = []; index = {}
     out = []
-    for qid, title, pids in templates(P, local):
+    for qid, title, pids in templates(P, local) + EXTRA_Q:
         pids = sorted(set(pids))
         # de-duplicate players who share a display name inside one question
         seen = {}; keep = []
@@ -377,7 +383,7 @@ def build(P, lo, hi, local=False):
             k = norm(P.p[pid]['name'])
             if k not in seen: seen[k] = pid; keep.append(pid)
         if not (lo <= len(keep) <= hi): continue
-        if sum(1 for i in keep if fame(P.p[i]) >= NOTABLE) < 2: continue
+        if not qid.startswith(('dy_', 'dx_')) and sum(1 for i in keep if fame(P.p[i]) >= NOTABLE) < 2: continue
         tr = tiers(keep, P, scope_of(qid))
         ids = []; rs = ''
         for pid in sorted(keep, key=lambda i: P.p[i]['name']):
@@ -438,10 +444,14 @@ def main():
     ap.add_argument('--min', type=int, default=5); ap.add_argument('--max', type=int, default=400)
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--boost', help='folder with Hikeline data/*.txt lists to raise fame of legends')
+    ap.add_argument('--stats', help='folder with nflverse stats/pbp files (see stats_gen.py) for stat questions')
     a = ap.parse_args()
     if not (a.nflverse or a.local): ap.error('give --nflverse FOLDER or --local FOLDER')
     P = load_nflverse(a.nflverse) if a.nflverse else load_local(a.local)
     if a.boost and a.nflverse: boost(P, a.boost)
+    if a.stats and a.nflverse:
+        from stats_gen import stat_templates
+        EXTRA_Q.extend(stat_templates(P, a.stats, a.nflverse, FR, franchise))
     data = build(P, a.min, a.max, local=bool(a.local))
     kinds = defaultdict(int)
     for q in data['q']: kinds[q[0].split('_')[0]] += 1

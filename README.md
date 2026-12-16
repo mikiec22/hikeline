@@ -10,7 +10,9 @@ The current index.html already contains 5,384 generated questions from nflverse 
 To refresh them (e.g. weekly in season):
 1. From the nflverse-data releases on GitHub, download `draft_picks.csv` and the `roster_YYYY.csv` files
    (every season you want) into one folder, e.g. `nflverse/`. Check the nflverse license before commercial use.
-2. Run:  `python3 generator/hikeline_gen.py --nflverse nflverse --boost data --html index.html`
+2. For stat questions (season/game feats, "caught a pass from", draft classes, combine), also download into a folder `stats/`:
+   `stats_player_week_YYYY.csv` → `stats/week/w_YYYY.csv`, `play_by_play_YYYY.csv.gz` → `stats/pbp/pbp_YYYY.csv.gz` (1999 to now), and `combine.csv` (see `generator/stats_gen.py`).
+3. Run:  `python3 generator/hikeline_gen.py --nflverse nflverse --boost data --stats stats --html index.html`
 3. Upload the new `index.html`. The daily rotation adjusts itself to the new question count.
 
 Useful options: `--min 5 --max 400` (answer-count limits), `--dry` (preview counts only), `--out questions.json`.
