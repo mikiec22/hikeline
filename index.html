@@ -38,6 +38,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .gtag{font-size:10px;opacity:.6;font-weight:400}
 .pct{font-size:17px;margin:4px 0 14px}.pct:empty{display:none}.pct b{color:light-dark(#a66b00,var(--gold));font-size:22px}
 .shareimg{max-width:260px;width:100%;border-radius:8px;margin:10px 0;border:2px solid var(--line)}
+.stb{margin:10px 0 14px;padding:10px 12px;border:2px solid var(--gold);border-radius:6px;font-size:15px;line-height:1.5}.stb:empty{display:none}.stb b{color:light-dark(#a66b00,var(--gold))}.stb span{opacity:.8}
+.mvpt{font:400 10px 'Press Start 2P',monospace;background:var(--gold);color:#1a1300;padding:3px 5px;border-radius:3px;vertical-align:2px}.lbt tr.mvp td{color:light-dark(#7a5200,var(--gold));font-weight:700}
 </style>
 </head>
 <body>
@@ -506,7 +508,8 @@ function start(practice){
  $('resSec').classList.add('hidden');
  G.los=START;formation(START,true);cam=Math.max(0,X(START)-W*.42);hud();tick();
  $('qLbl').textContent="TODAY'S GAME";$('qTxt').textContent=`${G.cats.length} plays. One question each.`;
- if(yd)info(`<div class="kick">YESTERDAY'S ${MNAME(MODE).toUpperCase()} · KICKOFF</div><p>Missed yesterday? Here are the same 7 plays everyone got. Just for fun: it doesn't count toward the leaderboard or your streak.</p><button class="go" id="goBtn">START DRIVE</button>`);else info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p><button class="go" id="goBtn">START DRIVE</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 6 plays are broad questions; the last one is a tougher ball knower play. The rarer the name, the longer the run.</p><button class="go" id="goBtn">START DRIVE</button>`);
+ if(yd)info(`<div class="kick">YESTERDAY'S ${MNAME(MODE).toUpperCase()} · KICKOFF</div><p>Missed yesterday? Here are the same 7 plays everyone got. Just for fun: it doesn't count toward the leaderboard or your streak.</p><button class="go" id="goBtn">START DRIVE</button>`);else info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p><p class="stb" id="stb"></p><button class="go" id="goBtn">START DRIVE</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 6 plays are broad questions; the last one is a tougher ball knower play. The rarer the name, the longer the run.</p><p class="stb" id="stb"></p><button class="go" id="goBtn">START DRIVE</button>`);
+ if(!practice)scoreToBeat();
  $('goBtn').onclick=()=>{if(!G.practice)track('start',G.mode);snap()};
 }
 function snap(){
@@ -704,7 +707,7 @@ async function initBackend(){
  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js');
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   PLAY_Q.splice(0).forEach(r=>sb.from('plays').insert(r).then(()=>{},()=>{}));
-  await loadSchedule().catch(()=>{});
+  await loadSchedule().catch(()=>{});scoreToBeat().catch(()=>{});
   const {data}=await sb.auth.getSession();await setUser(data.session&&data.session.user);
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){openAcct('reset')}setUser(ses&&ses.user)});
  }catch(e){sb=null}
@@ -743,6 +746,13 @@ async function myRank(m){
  showPct(worse,data.length);return [better+1,data.length];
 }
 let LASTPCT='';
+async function scoreToBeat(){
+ const el=$('stb');if(!el||!LIVE())return;const m=MODE;
+ const q=f=>sb.from('scores').select('points,yards,profiles('+f+')').eq('mode',m).eq('game_day',today).order('points',{ascending:false}).order('yards',{ascending:false}).limit(1);
+ let {data,error}=await q('username');if(error||!$('stb')||m!==MODE)return;
+ const r=data&&data[0];
+ $('stb').innerHTML=r?`🏆 SCORE TO BEAT: <b>${r.points} pts · ${r.yards} yds</b><br><span>${esc(r.profiles&&r.profiles.username||'?')}</span>`:'🏆 No scores yet today. <b>Be the first MVP.</b>';
+}
 function showPct(worse,total){
  const el=$('pctMsg');if(!el)return;
  if(total<=1){el.innerHTML="You're the first to finish today's game. <b>Set the bar.</b>";return}
@@ -814,7 +824,7 @@ async function renderLb(){
   let {data,error}=await q('username,is_guest,total_points,total_yards,games');if(error)({data}=await q('username,total_points,total_yards,games'));
   rows=(data||[]).map(r=>({u:r.username,gu:r.is_guest,a:r.total_points,b:r.games,g:''}))}
  if(!rows.length){body.innerHTML='<p>No scores yet. Be the first.</p>';return}
- body.innerHTML=`<table class="lbt"><thead><tr><th>#</th><th>Player</th><th>${LB.p==='today'?'Plays':''}</th><th class="n">Pts</th><th class="n">${LB.p==='today'?'Yds':'Games'}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.u===UNAME?' class="me"':''}><td>${i+1}</td><td>${esc(r.u||'?')}${r.gu?' <span class="gtag">guest</span>':''}</td><td>${esc(r.g)}</td><td class="n">${r.a}</td><td class="n">${r.b}</td></tr>`).join('')}</tbody></table>`;
+ body.innerHTML=`<table class="lbt"><thead><tr><th>#</th><th>Player</th><th>${LB.p==='today'?'Plays':''}</th><th class="n">Pts</th><th class="n">${LB.p==='today'?'Yds':'Games'}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.u===UNAME?'me':''}${i===0?' mvp':''}"><td>${i===0?'🏆':i+1}</td><td>${i===0?'<span class="mvpt">MVP</span> ':''}${esc(r.u||'?')}${r.gu?' <span class="gtag">guest</span>':''}</td><td>${esc(r.g)}</td><td class="n">${r.a}</td><td class="n">${r.b}</td></tr>`).join('')}</tbody></table>`;
 }
 function openLb(m,p){LB={m:m||MODE,p:p||'today'};const d=$('lbDlg');if(!d.open)try{d.showModal()}catch(e){};renderLb()}
 $('lbMode').onclick=e=>{const b=e.target.closest('button');if(b){LB.m=b.dataset.v;renderLb()}};
