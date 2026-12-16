@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gtag{font-size:10px;opacity:.6;font-weight:400}
 </style>
 </head>
 <body>
@@ -484,7 +485,7 @@ function start(practice){
  G.los=START;formation(START,true);cam=Math.max(0,X(START)-W*.42);hud();tick();
  $('qLbl').textContent="TODAY'S GAME";$('qTxt').textContent=`${G.cats.length} plays. One question each.`;
  info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p><button class="go" id="goBtn">START PLAY 1</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 6 plays are broad questions; the last one is a tougher ball knower play. The rarer the name, the longer the run.</p><button class="go" id="goBtn">START PLAY 1</button>`);
- $('goBtn').onclick=snap;
+ $('goBtn').onclick=()=>{if(!G.practice)track('start',G.mode);snap()};
 }
 function snap(){
  const c=G.cats[G.i];
@@ -554,7 +555,7 @@ function resolve(m,why){
 }
 function finish(){
  if(!G.practice){
-  store.set(dayKey(),G.res);
+  store.set(dayKey(),G.res);track('finish',G.mode,G.pts);
   const st=store.get(statKey())||{played:0,streak:0,best:0,last:null};
   if(st.last!==today){
    const y=new Date(today+'T12:00');y.setDate(y.getDate()-1);
@@ -613,27 +614,47 @@ setInterval(()=>{
 },1000);
 // ===== ACCOUNTS + LEADERBOARD (Supabase). Fill these two in to switch it on; see supabase_setup.sql.
 const SUPABASE_URL='https://enfthpedqtqqxaluxpwu.supabase.co', SUPABASE_ANON_KEY='sb_publishable_ZYeD3ioMMeJUY13JuGI7KA_ImnyeAU8';
-let sb=null,USER=null,UNAME=null;
+let sb=null,USER=null,UNAME=null,GUEST=false;
+// ===== ANALYTICS. Google Analytics 4: paste your Measurement ID (G-XXXXXXX) to switch it on.
+const GA_ID='';
+if(GA_ID){const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);
+ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID)}
+const PLAY_Q=[];
+function track(ev,mode,points){
+ try{if(window.gtag&&ev!=='visit')gtag('event','game_'+ev,{mode,points})}catch(e){}
+ const row={game_day:today,mode:mode||MODE,event:ev,points:points==null?null:points,device:innerWidth<700?'phone':'desktop'};
+ if(sb)sb.from('plays').insert(row).then(()=>{},()=>{});else PLAY_Q.push(row);
+}
+try{if(!sessionStorage.getItem('hl:visit')){sessionStorage.setItem('hl:visit','1');track('visit')}}catch(e){track('visit')}
 const LIVE=()=>!!sb;
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function initBackend(){
  if(!SUPABASE_URL||!SUPABASE_ANON_KEY)return;
  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js');
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  PLAY_Q.splice(0).forEach(r=>sb.from('plays').insert(r).then(()=>{},()=>{}));
   const {data}=await sb.auth.getSession();await setUser(data.session&&data.session.user);
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){openAcct('reset')}setUser(ses&&ses.user)});
  }catch(e){sb=null}
 }
 async function setUser(u){
- USER=u||null;UNAME=null;
- if(USER){const {data}=await sb.from('profiles').select('username').eq('id',USER.id).maybeSingle();UNAME=data&&data.username||USER.user_metadata&&USER.user_metadata.username||'player'}
- $('acctBtn').textContent=USER?UNAME.toUpperCase():'SIGN IN';$('acctBtn').classList.toggle('in',!!USER);
+ USER=u||null;UNAME=null;GUEST=!!(USER&&USER.is_anonymous);
+ if(USER){const {data}=await sb.from('profiles').select('username').eq('id',USER.id).maybeSingle();UNAME=data&&data.username||USER.user_metadata&&USER.user_metadata.username||(GUEST?'Guest':'player')}
+ $('acctBtn').textContent=USER&&!GUEST?UNAME.toUpperCase():'SIGN IN';$('acctBtn').classList.toggle('in',!!USER&&!GUEST);
  if(USER)await postPending();
  renderPost();
 }
 const summary=res=>({points:res.reduce((a,r)=>a+(r.td?7:0)+(r.fg?3:0),0),yards:res.reduce((a,r)=>a+r.y,0),tds:res.filter(r=>r.td).length,grid:res.map(emoji).join('')});
+let guestTry=null;
+async function ensureGuest(){            // no account: post as an automatic Guest_12345
+ if(USER)return true;if(!LIVE())return false;
+ guestTry=guestTry||sb.auth.signInAnonymously().then(async({data,error})=>{if(error||!data.user)return false;await setUser(data.user);return true}).catch(()=>false);
+ return guestTry;
+}
 async function postPending(){
- if(!LIVE()||!USER)return;
+ if(!LIVE())return;
+ if(!USER){const has=['daily','bk'].some(m=>store.get('day:'+m+':'+today)&&!store.get('posted:'+m+':'+today));if(!has||!(await ensureGuest()))return}
+ if(!USER)return;
  for(const m of ['daily','bk']){
   const res=store.get('day:'+m+':'+today),key='posted:'+m+':'+today;
   if(!res||store.get(key))continue;
@@ -653,8 +674,9 @@ async function renderPost(){
  if(!LIVE()){el.innerHTML='Leaderboard and accounts are coming soon.';return}
  if(!USER){el.innerHTML='Create a free account to post your score and climb the leaderboard.<br><button class="go" id="postJoin">CREATE ACCOUNT</button>';$('postJoin').onclick=()=>openAcct('up');return}
  const rk=await myRank(MODE);
- el.innerHTML=(rk?`Posted. You're <b>#${rk[0]}</b> of ${rk[1]} in today's ${MNAME(MODE)}.`:'Posted to the leaderboard.')+' <button class="lnk" id="postLb">See leaderboard</button>';
+ el.innerHTML=(rk?`Posted${GUEST?` as <b>${esc(UNAME)}</b>`:''}. You're <b>#${rk[0]}</b> of ${rk[1]} in today's ${MNAME(MODE)}.`:'Posted to the leaderboard.')+' <button class="lnk" id="postLb">See leaderboard</button>'+(GUEST?'<br><button class="lnk" id="postName">Pick your own name</button> · <button class="lnk" id="postJoin">Create an account</button>':'');
  $('postLb').onclick=()=>openLb(MODE,'today');
+ if(GUEST){$('postName').onclick=()=>openAcct('name');$('postJoin').onclick=()=>openAcct('up')}
 }
 // --- account dialog
 function field(id,label,type,extra){return `<div class="fld"><label for="${id}">${label}</label><input id="${id}" type="${type}" ${extra||''}></div>`}
@@ -662,7 +684,16 @@ function acctMsg(t,bad){$('acctMsg').textContent=t||'';$('acctMsg').className='m
 function openAcct(view){
  const d=$('acctDlg');acctMsg('');
  if(!LIVE()){$('acctTitle').textContent='ACCOUNTS';$('acctBody').innerHTML='<p>Accounts and the leaderboard are coming soon. Your streak and stats are saved on this device in the meantime.</p>';}
- else if(USER&&view!=='reset'){$('acctTitle').textContent='YOUR ACCOUNT';$('acctBody').innerHTML=`<p>Signed in as <b>${esc(UNAME)}</b> (${esc(USER.email||'')}).</p><button class="go" id="aOut">SIGN OUT</button>`;$('aOut').onclick=async()=>{await sb.auth.signOut();d.close()}}
+ else if(GUEST&&(view==='name'||!view)){$('acctTitle').textContent='GUEST PLAYER';
+  $('acctBody').innerHTML=`<p>You're on the leaderboard as <b>${esc(UNAME)}</b>. Pick your own name, or create an account to play on other devices.</p>`+field('aUser','Leaderboard name (3–20 letters, numbers or _)','text','maxlength="20"')+'<button class="go" id="aGo">SAVE NAME</button><br><button class="lnk" id="aSwap">Create an account</button><br><button class="lnk" id="aIn">Sign in to an account</button>';
+  $('aSwap').onclick=()=>openAcct('up');$('aIn').onclick=()=>openAcct('in');
+  $('aGo').onclick=async()=>{const u=$('aUser').value.trim();
+   if(!/^[A-Za-z0-9_]{3,20}$/.test(u))return acctMsg('Name must be 3–20 letters, numbers or underscores.',1);
+   if(/^guest_/i.test(u))return acctMsg('Pick a name that does not start with Guest_.',1);
+   const {data:taken}=await sb.from('profiles').select('id').ilike('username',u).maybeSingle();if(taken&&taken.id!==USER.id)return acctMsg('That name is taken.',1);
+   const {error}=await sb.from('profiles').update({username:u}).eq('id',USER.id);if(error)return acctMsg(error.code==='23505'?'That name is taken.':error.message,1);
+   UNAME=u;acctMsg('Saved. Your scores now show as '+u+'.');renderPost()}}
+ else if(USER&&!GUEST&&view!=='reset'){$('acctTitle').textContent='YOUR ACCOUNT';$('acctBody').innerHTML=`<p>Signed in as <b>${esc(UNAME)}</b> (${esc(USER.email||'')}).</p><button class="go" id="aOut">SIGN OUT</button>`;$('aOut').onclick=async()=>{await sb.auth.signOut();d.close()}}
  else if(view==='up'){$('acctTitle').textContent='CREATE ACCOUNT';
   $('acctBody').innerHTML=field('aUser','Username (3–20 letters, numbers or _)','text','autocomplete="username" maxlength="20"')+field('aMail','Email','email','autocomplete="email"')+field('aPass','Password (8+ characters)','password','autocomplete="new-password" minlength="8"')+'<button class="go" id="aGo">CREATE ACCOUNT</button><br><button class="lnk" id="aSwap">Already have an account? Sign in</button>';
   $('aSwap').onclick=()=>openAcct('in');
@@ -694,17 +725,19 @@ async function renderLb(){
  if(!LIVE()){const st=store.get('stats:'+LB.m);body.innerHTML='<p>The public leaderboard is coming soon.</p>'+(st?`<p class="alt">Your ${MNAME(LB.m)} on this device: ${st.played} played, best ${st.best} pts, streak ${st.streak}.</p>`:'');return}
  body.innerHTML='<p class="alt">Loading…</p>';
  let rows=[];
- if(LB.p==='today'){const {data}=await sb.from('scores').select('points,yards,grid,profiles(username)').eq('mode',LB.m).eq('game_day',today).order('points',{ascending:false}).order('yards',{ascending:false}).limit(50);
-  rows=(data||[]).map(r=>({u:r.profiles&&r.profiles.username,a:r.points,b:r.yards,g:r.grid}))}
- else{const {data}=await sb.from('leaderboard_alltime').select('username,total_points,total_yards,games').eq('mode',LB.m).order('total_points',{ascending:false}).limit(50);
-  rows=(data||[]).map(r=>({u:r.username,a:r.total_points,b:r.games,g:''}))}
+ if(LB.p==='today'){const q=f=>sb.from('scores').select('points,yards,grid,profiles('+f+')').eq('mode',LB.m).eq('game_day',today).order('points',{ascending:false}).order('yards',{ascending:false}).limit(50);
+  let {data,error}=await q('username,is_guest');if(error)({data}=await q('username'));
+  rows=(data||[]).map(r=>({u:r.profiles&&r.profiles.username,gu:r.profiles&&r.profiles.is_guest,a:r.points,b:r.yards,g:r.grid}))}
+ else{const q=f=>sb.from('leaderboard_alltime').select(f).eq('mode',LB.m).order('total_points',{ascending:false}).limit(50);
+  let {data,error}=await q('username,is_guest,total_points,total_yards,games');if(error)({data}=await q('username,total_points,total_yards,games'));
+  rows=(data||[]).map(r=>({u:r.username,gu:r.is_guest,a:r.total_points,b:r.games,g:''}))}
  if(!rows.length){body.innerHTML='<p>No scores yet. Be the first.</p>';return}
- body.innerHTML=`<table class="lbt"><thead><tr><th>#</th><th>Player</th><th>${LB.p==='today'?'Plays':''}</th><th class="n">Pts</th><th class="n">${LB.p==='today'?'Yds':'Games'}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.u===UNAME?' class="me"':''}><td>${i+1}</td><td>${esc(r.u||'?')}</td><td>${esc(r.g)}</td><td class="n">${r.a}</td><td class="n">${r.b}</td></tr>`).join('')}</tbody></table>`;
+ body.innerHTML=`<table class="lbt"><thead><tr><th>#</th><th>Player</th><th>${LB.p==='today'?'Plays':''}</th><th class="n">Pts</th><th class="n">${LB.p==='today'?'Yds':'Games'}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.u===UNAME?' class="me"':''}><td>${i+1}</td><td>${esc(r.u||'?')}${r.gu?' <span class="gtag">guest</span>':''}</td><td>${esc(r.g)}</td><td class="n">${r.a}</td><td class="n">${r.b}</td></tr>`).join('')}</tbody></table>`;
 }
 function openLb(m,p){LB={m:m||MODE,p:p||'today'};const d=$('lbDlg');if(!d.open)try{d.showModal()}catch(e){};renderLb()}
 $('lbMode').onclick=e=>{const b=e.target.closest('button');if(b){LB.m=b.dataset.v;renderLb()}};
 $('lbPeriod').onclick=e=>{const b=e.target.closest('button');if(b){LB.p=b.dataset.v;renderLb()}};
-$('lbBtn').onclick=()=>openLb();$('acctBtn').onclick=()=>openAcct(USER?'me':'in');
+$('lbBtn').onclick=()=>openLb();$('acctBtn').onclick=()=>openAcct(GUEST?'name':USER?'me':'in');
 $('acctClose').onclick=()=>$('acctDlg').close();$('lbClose').onclick=()=>$('lbDlg').close();
 
 function lockModes(on){$('mDaily').disabled=on;$('mBk').disabled=on}
