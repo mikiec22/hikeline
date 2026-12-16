@@ -37,6 +37,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .gtag{font-size:10px;opacity:.6;font-weight:400}
 .pct{font-size:17px;margin:4px 0 14px}.pct:empty{display:none}.pct b{color:light-dark(#a66b00,var(--gold));font-size:22px}
+.shareimg{max-width:260px;width:100%;border-radius:8px;margin:10px 0;border:2px solid var(--line)}
 </style>
 </head>
 <body>
@@ -189,7 +190,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
  <p class="alt">Tap a question to see every correct answer, its rarity, and how many yards it was worth.</p>
  <div id="allAns"></div>
  <div class="post" id="postMsg"></div>
- <div class="acts"><button class="pri" id="shareBtn">Copy results</button><button id="ydayBtn">Yesterday's game</button><button id="practiceBtn">Practice game</button></div>
+ <div class="acts"><button class="pri" id="shareImgBtn">Share my result</button><button id="shareBtn">Copy results</button><button id="ydayBtn">Yesterday's game</button><button id="practiceBtn">Practice game</button></div>
  <div class="msg" id="shareMsg"></div>
  <div class="stats" id="stats"></div>
  <p class="alt" id="nextGame"></p>
@@ -588,6 +589,39 @@ function finish(){
  show(G.res,G.practice);
  if(!G.practice)postPending().then(renderPost);
 }
+// ===== SHARE CARD: 1080x1350 image for Instagram, X, TikTok and group chats
+async function shareCard(res,label,tot,yds,pct){
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+ try{await document.fonts.load('40px "Press Start 2P"')}catch(e){}
+ const PX='"Press Start 2P", monospace',SANS='Barlow, system-ui, sans-serif';
+ x.fillStyle='#0d1b2a';x.fillRect(0,0,1080,1350);
+ const ctr=(t,y,font,col,sh)=>{x.font=font;x.textAlign='center';if(sh){x.fillStyle=sh;x.fillText(t,540+7,y+7)}x.fillStyle=col;x.fillText(t,540,y)};
+ ctr('HIKELINE',190,'92px '+PX,'#ffd43b','#a61e1e');
+ ctr('DAILY FOOTBALL TRIVIA',250,'26px '+PX,'#9fb3c8');
+ ctr(label,345,'34px '+PX,'#e9eef5');
+ // field + drive
+ const fy=390,fh=220;x.fillStyle='#2f7a3a';x.fillRect(60,fy,960,fh);
+ for(let i=0;i<10;i++){if(i%2){x.fillStyle='#36874a';x.fillRect(60+i*96,fy,96,fh)}}
+ x.fillStyle='#a61e1e';x.fillRect(960,fy,60,fh);x.fillStyle='#e9eef5';for(let i=0;i<=10;i++)x.fillRect(60+i*96-2,fy,4,fh);
+ x.save();x.translate(990,fy+fh/2);x.rotate(-Math.PI/2);x.font='22px '+PX;x.textAlign='center';x.fillStyle='#fff';x.fillText('END ZONE',0,8);x.restore();
+ let yl=START;const marks=[];res.forEach(r=>{const a=yl;yl=r.td?100:Math.min(99,yl+(r.y||0));marks.push([a,yl,r]);if(r.td)yl=START});
+ const X2=y=>60+(Math.min(100,y)/100)*900;
+ marks.forEach(([a,b,r],i)=>{if(b>a){x.strokeStyle=r.td?'#ffd43b':'#fff';x.lineWidth=8;x.beginPath();const yy=fy+40+i*(fh-80)/Math.max(1,res.length-1);x.moveTo(X2(a),yy);x.lineTo(X2(b),yy);x.stroke()}});
+ const last=marks.length?marks[marks.length-1][1]:START,by=fy+fh/2;
+ x.fillStyle='#8c4a26';x.beginPath();x.ellipse(X2(last),by,30,18,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(X2(last)-12,by-2,24,4);
+ // score
+ ctr(String(tot),830,'130px '+PX,tot>0?'#ffd43b':'#e9eef5','#a61e1e');
+ ctr(`POINTS · ${res.filter(r=>r.td).length} TD · ${yds} YDS`,885,'28px '+PX,'#e9eef5');
+ // play squares
+ const COL=['#e9eef5','#2f9e44','#1c7ed6','#9c36b5','#f59f00'],sz=96,gap=18,w=res.length*sz+(res.length-1)*gap;let sx=540-w/2;
+ res.forEach(r=>{x.fillStyle=!r.ans?'#e03131':r.td?'#ffd43b':COL[(r.r||1)-1];x.fillRect(sx,940,sz,sz);
+  if(r.td){x.fillStyle='#8c4a26';x.beginPath();x.ellipse(sx+sz/2,988,30,18,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(sx+sz/2-12,986,24,4)}
+  sx+=sz+gap});
+ if(pct)ctr(pct.toUpperCase(),1115,'26px '+PX,'#ffd43b');
+ ctr('CAN YOU BEAT ME?',1205,'40px '+PX,'#ffffff');
+ ctr('Play free at hikeline.io',1275,'600 40px '+SANS,'#9fb3c8');
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'));
+}
 const emoji=r=>r.td?'🏈':!r.ans?'🟥':['⬜','🟩','🟦','🟪','🟨'][r.r-1];
 function catFor(r){return CATS.find(c=>c.id===r.id)||CATS.find(c=>c.t===r.cat)}
 function renderAllAnswers(res){
@@ -605,7 +639,7 @@ function renderAllAnswers(res){
  }));
 }
 function show(res,practice){
- if($('pctMsg'))$('pctMsg').innerHTML='';
+ if($('pctMsg'))$('pctMsg').innerHTML='';LASTPCT='';
  $('infoBox').classList.add('hidden');$('playArea').classList.add('hidden');$('resSec').classList.remove('hidden');
  const tot=res.reduce((a,r)=>a+(r.td?7:0)+(r.fg?3:0),0),tds=res.filter(r=>r.td).length,yds=res.reduce((a,r)=>a+r.y,0);
  $('resHead').textContent=practice?'PRACTICE FINAL':tot>=21?'HALL OF FAME DAY':tot>=10?'PRO BOWL EFFORT':'FINAL WHISTLE';
@@ -616,9 +650,24 @@ function show(res,practice){
  renderPost();
  const st=store.get(statKey());
  $('stats').innerHTML=st?[['Played',st.played],['Streak',st.streak],['Best',st.best]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join(''):'';
+ const label=`${MODE==='bk'?'BALLKNOWER':'DAILY'} ${practice==='yday'?'#'+Math.max(1,dayNum-1)+' (YESTERDAY)':practice?'PRACTICE':'#'+dayNum}`;
+ const shareTxt=()=>`Hikeline ${label.replace('DAILY','Daily')}: ${tot} pts, ${yds} yds\n${res.map(emoji).join('')}${LASTPCT&&!practice?'\n'+LASTPCT:''}\nCan you beat me? 🏈 https://www.hikeline.io`;
  $('shareBtn').onclick=async()=>{
-  const txt=`Hikeline ${MODE==='bk'?'BALLKNOWER ':''}${practice==='yday'?'#'+Math.max(1,dayNum-1)+' (yesterday)':practice?'practice':'#'+dayNum}: ${tot} pts, ${yds} yds\n${res.map(emoji).join('')}`;
+  const txt=shareTxt();
   try{await navigator.clipboard.writeText(txt);$('shareMsg').textContent='Copied. Paste it in your group chat.'}catch(e){$('shareMsg').textContent=txt}
+ };
+ $('shareImgBtn').onclick=async()=>{
+  $('shareMsg').textContent='Making your card…';
+  try{
+   const blob=await shareCard(res,label,tot,yds,practice?'':LASTPCT);
+   const file=new File([blob],'hikeline.png',{type:'image/png'}),txt=shareTxt();
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],text:txt});$('shareMsg').textContent=''}catch(e){$('shareMsg').textContent=''}
+    return}
+   const url=URL.createObjectURL(blob);
+   $('shareMsg').innerHTML=`<img src="${url}" alt="Your Hikeline result card" class="shareimg"><br>Press and hold the image to save it, or <a href="${url}" download="hikeline.png">download it</a>. The caption was copied too.`;
+   try{await navigator.clipboard.writeText(txt)}catch(e){}
+  }catch(e){$('shareMsg').textContent='Could not make the image. Use Copy results instead.'}
  };
 }
 
@@ -693,10 +742,12 @@ async function myRank(m){
  const worse=data.filter(r=>r.points<me.points||(r.points===me.points&&r.yards<me.yards)).length;
  showPct(worse,data.length);return [better+1,data.length];
 }
+let LASTPCT='';
 function showPct(worse,total){
  const el=$('pctMsg');if(!el)return;
  if(total<=1){el.innerHTML="You're the first to finish today's game. <b>Set the bar.</b>";return}
  const pct=Math.round(100*worse/(total-1));
+ LASTPCT=`Better than ${pct}% of players today`;
  el.innerHTML=`You did better than <b>${pct}%</b> of players today`+(pct>=90?' 🔥':pct>=50?' 💪':'');
 }
 async function renderPost(){
