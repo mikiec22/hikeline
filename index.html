@@ -187,7 +187,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
  <p class="alt">Tap a question to see every correct answer, its rarity, and how many yards it was worth.</p>
  <div id="allAns"></div>
  <div class="post" id="postMsg"></div>
- <div class="acts"><button class="pri" id="shareBtn">Copy results</button><button id="practiceBtn">Practice game</button></div>
+ <div class="acts"><button class="pri" id="shareBtn">Copy results</button><button id="ydayBtn">Yesterday's game</button><button id="practiceBtn">Practice game</button></div>
  <div class="msg" id="shareMsg"></div>
  <div class="stats" id="stats"></div>
  <p class="alt" id="nextGame"></p>
@@ -468,6 +468,24 @@ function cycleList(name,n){const key=name+n;if(CYC[key])return CYC[key];const po
  Object.keys(g).sort().forEach(k=>{const L=shuffled(hash('k'+k+key),g[k]);L.forEach((c,i)=>items.push([(i+0.5+(r()-0.5)*0.9)/L.length,c]))});
  return CYC[key]=items.sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
 function takeFrom(name,day,count){const N=DIFF[name].length,out=[];if(!N)return out;let pos=day*count;while(out.length<Math.min(count,N)){const c=cycleList(name,Math.floor(pos/N))[pos%N];if(!out.includes(c))out.push(c);pos++}return out}
+// ===== DAY SCHEDULE. Each day's 7 questions are saved (Supabase table daily_games) the first time
+// anyone loads that day, so later question updates can't change a day that's already started,
+// and "Yesterday's game" is exactly what people played. Falls back to the built-in order.
+const _yd=new Date(today+'T12:00');_yd.setDate(_yd.getDate()-1);
+const YDAY=`${_yd.getFullYear()}-${String(_yd.getMonth()+1).padStart(2,'0')}-${String(_yd.getDate()).padStart(2,'0')}`;
+const SCHED={};
+function gameCats(day,mode){
+ const k=day+':'+mode;if(SCHED[k])return SCHED[k];
+ return dailyCats(Math.max(0,dayNum-1-(day===YDAY?1:0)),mode);
+}
+async function loadSchedule(){
+ const byId={};CATS.forEach(c=>byId[c.id]=c);
+ const {data,error}=await sb.from('daily_games').select('game_day,mode,ids').in('game_day',[today,YDAY]);if(error)return;
+ (data||[]).forEach(r=>{const cs=(r.ids||[]).map(i=>byId[i]);if(cs.length===PLAYS&&cs.every(Boolean))SCHED[r.game_day+':'+r.mode]=cs});
+ for(const m of ['daily','bk']){const k=today+':'+m;
+  if(!SCHED[k]){const cs=dailyCats(Math.max(0,dayNum-1),m);SCHED[k]=cs;sb.from('daily_games').insert({game_day:today,mode:m,ids:cs.map(c=>c.id)}).then(()=>{},()=>{})}}
+ if(G&&!G.practice&&G.i===0&&!(G.p&&G.p.live)&&!G.res.length&&G.cats!==SCHED[today+':'+G.mode])G.cats=SCHED[today+':'+G.mode];
+}
 function dailyCats(day,mode){return mode==='bk'?takeFrom('hard',day,PLAYS):takeFrom('easy',day,PLAYS-1).concat(takeFrom('medium',day,1))}
 const pickCats=(seed,mode)=>mode==='bk'?shuffled(seed,DIFF.hard).slice(0,PLAYS):shuffled(seed,DIFF.easy).slice(0,PLAYS-1).concat(shuffled(seed+1,DIFF.medium).slice(0,1));
 const spot=yd=>yd>=100?'TD':yd===50?'MID':yd<50?'OWN'+yd:'OPP'+(100-yd);
@@ -479,12 +497,13 @@ function hud(){$('sPlay').textContent=`${Math.min(G.i+1,G.cats.length)}/${G.cats
 function tick(){const s=Math.max(0,Math.ceil(G.p?G.p.t:CLOCK));$('sClock').textContent=':'+String(s).padStart(2,'0');$('sClock').classList.toggle('low',!!(G.p&&G.p.live&&s<=10))}
 function info(html){const b=$('infoBox');b.innerHTML=html;b.classList.remove('hidden');$('playArea').classList.add('hidden')}
 function start(practice){
- G={practice,mode:MODE,cats:practice?pickCats(Date.now(),MODE):dailyCats(Math.max(0,dayNum-1),MODE),i:0,yd:START,pts:0,res:[],p:null};
- $('pnum').textContent=(practice?MNAME(MODE)+' practice':`${MNAME(MODE)} #${dayNum} · ${new Date(today+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}`);
+ const yd=practice==='yday';
+ G={practice,mode:MODE,cats:yd?gameCats(YDAY,MODE):practice?pickCats(Date.now(),MODE):gameCats(today,MODE),i:0,yd:START,pts:0,res:[],p:null};
+ $('pnum').textContent=(yd?`${MNAME(MODE)} #${Math.max(1,dayNum-1)} · yesterday's game`:practice?MNAME(MODE)+' practice':`${MNAME(MODE)} #${dayNum} · ${new Date(today+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}`);
  $('resSec').classList.add('hidden');
  G.los=START;formation(START,true);cam=Math.max(0,X(START)-W*.42);hud();tick();
  $('qLbl').textContent="TODAY'S GAME";$('qTxt').textContent=`${G.cats.length} plays. One question each.`;
- info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p><button class="go" id="goBtn">START PLAY 1</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 6 plays are broad questions; the last one is a tougher ball knower play. The rarer the name, the longer the run.</p><button class="go" id="goBtn">START PLAY 1</button>`);
+ if(yd)info(`<div class="kick">YESTERDAY'S ${MNAME(MODE).toUpperCase()} · KICKOFF</div><p>Missed yesterday? Here are the same 7 plays everyone got. Just for fun: it doesn't count toward the leaderboard or your streak.</p><button class="go" id="goBtn">START PLAY 1</button>`);else info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p><button class="go" id="goBtn">START PLAY 1</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 6 plays are broad questions; the last one is a tougher ball knower play. The rarer the name, the longer the run.</p><button class="go" id="goBtn">START PLAY 1</button>`);
  $('goBtn').onclick=()=>{if(!G.practice)track('start',G.mode);snap()};
 }
 function snap(){
@@ -595,7 +614,7 @@ function show(res,practice){
  const st=store.get(statKey());
  $('stats').innerHTML=st?[['Played',st.played],['Streak',st.streak],['Best',st.best]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join(''):'';
  $('shareBtn').onclick=async()=>{
-  const txt=`Hikeline ${MODE==='bk'?'BALLKNOWER ':''}${practice?'practice':'#'+dayNum}: ${tot} pts, ${yds} yds\n${res.map(emoji).join('')}`;
+  const txt=`Hikeline ${MODE==='bk'?'BALLKNOWER ':''}${practice==='yday'?'#'+Math.max(1,dayNum-1)+' (yesterday)':practice?'practice':'#'+dayNum}: ${tot} pts, ${yds} yds\n${res.map(emoji).join('')}`;
   try{await navigator.clipboard.writeText(txt);$('shareMsg').textContent='Copied. Paste it in your group chat.'}catch(e){$('shareMsg').textContent=txt}
  };
 }
@@ -603,7 +622,7 @@ function show(res,practice){
 $('form').addEventListener('submit',submit);
 $('guess').addEventListener('input',renderSug);
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('guess').value=b.dataset.n;$('sug').innerHTML='';$('guess').focus()});
-$('practiceBtn').onclick=()=>start(true);
+$('practiceBtn').onclick=()=>start(true);$('ydayBtn').onclick=()=>{start('yday');scrollTo({top:0,behavior:'smooth'})};
 
 $('howBtn').onclick=()=>$('how').showModal();$('closeHow').onclick=()=>$('how').close();
 formation(START,true);requestAnimationFrame(frame);
@@ -633,6 +652,7 @@ async function initBackend(){
  try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js');
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
   PLAY_Q.splice(0).forEach(r=>sb.from('plays').insert(r).then(()=>{},()=>{}));
+  await loadSchedule().catch(()=>{});
   const {data}=await sb.auth.getSession();await setUser(data.session&&data.session.user);
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){openAcct('reset')}setUser(ses&&ses.user)});
  }catch(e){sb=null}
@@ -670,7 +690,7 @@ async function myRank(m){
 }
 async function renderPost(){
  const el=$('postMsg');if(!el||$('resSec').classList.contains('hidden'))return;
- if(G&&G.practice){el.innerHTML='Practice games are not posted to the leaderboard.';return}
+ if(G&&G.practice){el.innerHTML=G.practice==='yday'?"Yesterday's game is just for fun and isn't posted to the leaderboard.":'Practice games are not posted to the leaderboard.';return}
  if(!LIVE()){el.innerHTML='Leaderboard and accounts are coming soon.';return}
  if(!USER){el.innerHTML='Create a free account to post your score and climb the leaderboard.<br><button class="go" id="postJoin">CREATE ACCOUNT</button>';$('postJoin').onclick=()=>openAcct('up');return}
  const rk=await myRank(MODE);
