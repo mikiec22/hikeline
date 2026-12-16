@@ -24,27 +24,30 @@ def comma(n): return f'{n:,}'
 
 def load_week(folder, franchise):
     """(pid, season, team) -> summed regular-season stats, plus names/positions."""
-    tot = defaultdict(lambda: defaultdict(float)); name = {}; pos = {}; games = defaultdict(set)
+    tot = defaultdict(lambda: defaultdict(float)); name = {}; pos = {}; games = defaultdict(set); threw_td = set()
     keys = ['passing_yards', 'passing_tds', 'rushing_yards', 'rushing_tds', 'receptions', 'receiving_yards',
             'receiving_tds', 'def_sacks', 'def_interceptions', 'carries', 'fg_made', 'def_tds', 'special_teams_tds']
     for f in sorted(glob.glob(os.path.join(folder, 'week', 'w_*.csv'))):
         with open(f, newline='', encoding='utf-8') as fh:
             for r in csv.DictReader(fh):
-                if r.get('season_type') != 'REG': continue
+                st = r.get('season_type')
+                if st not in ('REG', 'POST'): continue
                 s = int(r['season'])
                 if s > LAST_FULL: continue
                 t = franchise(r.get('team') or r.get('recent_team'), s)
                 pid = r['player_id']
                 if not pid or not t: continue
                 name[pid] = r.get('player_display_name') or r.get('player_name'); pos[pid] = r.get('position') or ''
-                d = tot[(pid, s, t)]
-                for k in keys: d[k] += _f(r.get(k))
                 g = {k: _f(r.get(k)) for k in keys}
+                if g['passing_tds'] > 0: threw_td.add((pid, t))
+                if st == 'REG':                       # season totals are regular season only
+                    d = tot[(pid, s, t)]
+                    for k in keys: d[k] += g[k]
                 for key, test in GAME_TESTS.items():
                     if test(g): games[key].add((pid, t))
-    return tot, name, pos, games
+    return tot, name, pos, games, threw_td
 
-# single-game feats (regular season): key -> test on one game's stat line
+# single-game feats (regular season + playoffs): key -> test on one game's stat line
 GAME_TESTS = {
     'rush100': lambda g: g['rushing_yards'] >= 100, 'rec100': lambda g: g['receiving_yards'] >= 100,
     'pass300': lambda g: g['passing_yards'] >= 300, 'rush200': lambda g: g['rushing_yards'] >= 200,
@@ -92,7 +95,7 @@ def rookie_years(P, raw_folder):
 
 def stat_templates(P, folder, raw_folder, FR, franchise):
     Q = []
-    tot, wname, wpos, games = load_week(folder, franchise)
+    tot, wname, wpos, games, threw_td = load_week(folder, franchise)
     for pid, n in wname.items(): P.get(pid, n)     # make sure every stat player exists
     ry = rookie_years(P, raw_folder)
     # season totals across teams
@@ -147,7 +150,7 @@ def stat_templates(P, folder, raw_folder, FR, franchise):
         team(f'ts_{t}_pass3500', f'Threw for 3,500+ yards in a season for the {FR[t]} {since}', lambda d: d['passing_yards'] >= 3500)
         team(f'ts_{t}_sacks10', f'Had 10+ sacks in a season for the {FR[t]} {since}', lambda d: d['def_sacks'] >= 10)
         team(f'ts_{t}_rectd8', f'Caught 8+ TD passes in a season for the {FR[t]} {since}', lambda d: d['receiving_tds'] >= 8)
-        team(f'ts_{t}_passtd', f'Threw a TD pass for the {FR[t]} (since {FIRST})', lambda d: d['passing_tds'] >= 1)
+        Q.append((f'ts_{t}_passtd', f'Threw a TD pass for the {FR[t]} (since {FIRST}, playoffs count)', sorted({p for p, tt in threw_td if tt == t})))
         team(f'ts_{t}_rushtd5', f'Ran for 5+ TDs in a season for the {FR[t]} {since}', lambda d: d['rushing_tds'] >= 5)
 
     # single games
@@ -156,12 +159,12 @@ def stat_templates(P, folder, raw_folder, FR, franchise):
           'rushtd3': 'Ran for 3+ touchdowns in a game', 'rectd3': 'Caught 3+ touchdown passes in a game',
           'sacks3': 'Had 3+ sacks in a game', 'ints2': 'Had 2+ interceptions (on defense) in a game'}
     for k, title in GL.items():
-        Q.append((f'gm_{k}', f'{title} (since {FIRST})', sorted({p for p, t in games[k]})))
+        Q.append((f'gm_{k}', f'{title} (since {FIRST}, playoffs count)', sorted({p for p, t in games[k]})))
     GT = {'rush100': 'Had a 100-yard rushing game for the {}', 'rec100': 'Had a 100-yard receiving game for the {}',
           'pass300': 'Threw for 300+ yards in a game for the {}', 'sacks3': 'Had 3+ sacks in a game for the {}'}
     for t in FR:
         for k, title in GT.items():
-            Q.append((f'gt_{t}_{k}', title.format(FR[t]) + f' (since {FIRST})', sorted({p for p, tt in games[k] if tt == t})))
+            Q.append((f'gt_{t}_{k}', title.format(FR[t]) + f' (since {FIRST}, playoffs count)', sorted({p for p, tt in games[k] if tt == t})))
 
     # passer / receiver connections (regular season + playoffs, 1999 to now)
     catches, tds, ints, tdto, comp, ptd, thrown_int, rtd = load_pbp(folder)

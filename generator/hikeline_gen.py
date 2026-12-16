@@ -251,7 +251,7 @@ def scope_of(qid):
     if p[0] in ('tpd',): return [(p[1], int(p[3]))]
     if p[0] in ('td',): return [(p[1], int(p[2]))]
     if p[0] in ('pair', 'de'): return [(p[1], None), (p[2], None)]
-    if p[0] in ('ts', 'gt'): return [(p[1], None)]
+    if p[0] in ('ts', 'gt', 'span'): return [(p[1], None)]
     return []
 
 def tiers(pids, P, scope=()):
@@ -348,6 +348,13 @@ def templates(P, local=False):
         Q.append((f'tpd_{t}_{pos}_{d}', f'Played {POS_NAME[pos]} for the {FR[t]} in the {dname(d)}', v))
     for (t, d), v in team_dec.items():
         Q.append((f'td_{t}_{d}', f'Played for the {FR[t]} in the {dname(d)}', v))
+    # 'since 2000' team lists (too big for the per-decade cap, so they get their own, larger cap)
+    span = defaultdict(list)
+    for pid, r in P.p.items():
+        for t, yrs in r['teams'].items():
+            if any(y >= 2000 for y in yrs): span[t].append(pid)
+    for t, v in span.items():
+        if t in FR: Q.append((f'span_{t}', f'Played for the {FR[t]} since 2000', v))
     for (t, c), v in team_col.items():
         if c not in TOPC: continue
         Q.append((f'tc_{t}_{norm(c).replace(" ", "")}', f'Played for the {FR[t]} since {COLLEGE_SINCE} and went to college at {c}', v))
@@ -370,6 +377,7 @@ def templates(P, local=False):
     return Q
 
 # ---------------------------------------------------------------- build
+SPAN_MAX = 2000   # 'since 2000' team lists can run past 1,000 players
 EXTRA_Q = []   # stat-based templates (stats_gen.py), filled in main() when --stats is given
 
 def build(P, lo, hi, local=False):
@@ -382,7 +390,7 @@ def build(P, lo, hi, local=False):
         for pid in pids:
             k = norm(P.p[pid]['name'])
             if k not in seen: seen[k] = pid; keep.append(pid)
-        if not (lo <= len(keep) <= hi): continue
+        if not (lo <= len(keep) <= (SPAN_MAX if qid.startswith('span_') else hi)): continue
         if not qid.startswith(('dy_', 'dx_')) and sum(1 for i in keep if fame(P.p[i]) >= NOTABLE) < 2: continue
         tr = tiers(keep, P, scope_of(qid))
         ids = []; rs = ''
