@@ -51,3 +51,9 @@ create or replace view public.leaderboard_alltime with (security_invoker = true)
          count(*)::int as games, sum(s.tds)::int as total_tds
   from public.scores s join public.profiles p on p.id = s.user_id
   group by p.username, s.mode;
+
+-- 4) Table permissions (newer Supabase projects don't grant these automatically)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.scores, public.leaderboard_alltime to anon, authenticated;
+grant update (username) on public.profiles to authenticated;
+grant insert on public.scores to authenticated;
