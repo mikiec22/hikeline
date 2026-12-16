@@ -209,7 +209,7 @@ dialog ol{padding-left:20px}dialog li{margin:6px 0}
 <dialog id="how">
  <h2>HOW TO PLAY</h2>
  <ol>
-  <li><b>DAILY</b>: 7 plays a day. The first 5 are broad, well-known questions; the last 2 are tougher <i>ball knower</i> plays.</li>
+  <li><b>DAILY</b>: 7 plays a day. The first 6 are broad questions about today's game and recent stars; the last one is a tougher <i>ball knower</i> play.</li>
   <li><b>BALLKNOWER</b>: a separate daily game of 7 harder questions (jersey numbers, colleges, draft history, deep-era rosters). Both reset at midnight Eastern.</li>
   <li>Name <b>one</b> player or coach who fits before the <b>35-second play clock</b> runs out. You get <b>3 misses</b> per play. Suggestions pop up as you type.</li>
   <li>Right answers move the ball. Obvious picks gain a few yards; deep cuts break long runs.</li>
@@ -404,7 +404,7 @@ const dayNum=Math.round((new Date(today+'T12:00')-new Date(LAUNCH+'T12:00'))/864
 const store={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}};
 function shuffled(seed,list){const r=rng(seed);const a=(list||CATS).slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const EASYC=/^(sbmvp|sbqb|rush2k|qb1|hofqb|td40|mvp|rec1700|sbcoach|hofrb|hofwr|heisqb|opoy|oroy|allpro20\d\d|hof_all|qb_[A-Z]+|r1_[A-Z]+|r1_20[012]0|ro_[A-Z]+|pb_[A-Z]+|st_recyds_10000|st_rushyds_10000|st_passyds_(35000|40000)|st_passtd_(200|250)|st_rushtd_75|st_rectd_75|st_sacks_100)$/;
-function difficulty(c){
+function baseDiff(c){
  const k=c.gen||'classic',fam=c.list.filter(p=>(BEST[p.n]||0)>=80).length;
  const pm=c.id.match(/_(QB|RB|WR|TE|OL|DL|LB|DB|K|P)(?:_|$)/),pos=pm&&pm[1],skill=!pos||['QB','RB','WR','TE'].includes(pos);
  const dm=c.id.match(/_((?:19|20)\d0)$/),dec=dm?+dm[1]:null;
@@ -418,17 +418,40 @@ function difficulty(c){
  return 'medium';
 }
 
-// Pools by difficulty. DAILY = 5 easy + 2 medium (easy first). BALLKNOWER = 7 hard.
+// ===== BROAD DAILY QUESTIONS
+// Daily plays 1-6 come from a "broad" pool: modern (2000s+), many well-known answers,
+// skill positions only. Play 7 is one BALL KNOWER question (medium, 1990s or later).
+// Nothing from before 1990 shows up in Daily. BALLKNOWER mode is unchanged.
+const SKILL=['QB','RB','WR','TE'],POSN={QB:'QB',RB:'running back',WR:'wide receiver',TE:'tight end'};
+{const byId={};CATS.forEach(c=>byId[c.id]=c);const teamName=t=>{const c=byId['g_tp_'+t+'_QB'];return c?c.t.replace(/^Played QB for /,''):null};
+ const union=(ids)=>{const m={};ids.forEach(id=>{const c=byId[id];if(c)c.list.forEach(p=>{if(!m[p.n]||p.r<m[p.n].r)m[p.n]=p})});return Object.values(m)};
+ const teams=[...new Set(CATS.filter(c=>c.gen==='tp').map(c=>c.id.split('_')[2]))];
+ teams.forEach(t=>{const tn=teamName(t);if(!tn)return;
+  const all=union(['2000','2010','2020'].map(d=>'g_td_'+t+'_'+d));if(all.length>=10)CATS.push({id:'s_'+t,t:'Played for '+tn+' since 2000',list:all,gen:'span'});
+  SKILL.forEach(ps=>{const l=union(['2000','2010','2020'].map(d=>'g_tpd_'+t+'_'+ps+'_'+d));if(l.length>=6)CATS.push({id:'s_'+t+'_'+ps,t:'Played '+POSN[ps]+' for '+tn+' since 2000',list:l,gen:'span'})})})}
+const decOf=c=>{const m=c.id.match(/_((?:19|20)\d0)$/)||c.t.match(/\b((?:19|20)\d0)s\b/);return m?+m[1]:null};
+const f95=c=>c.list.filter(p=>(BEST[p.n]||0)>=95).length;
+function isBroad(c){const k=c.gen||'classic',d=decOf(c);if(d!==null&&d<2000)return false;
+ const pm=c.id.match(/_(QB|RB|WR|TE|OL|DL|LB|DB|K|P)(?:_|$)/),ps=pm&&pm[1],sk=!ps||SKILL.includes(ps);
+ if(k==='span')return sk&&f95(c)>=3;
+ if(k==='td')return true;
+ if(k==='tp'||k==='tpd')return sk&&f95(c)>=(k==='tp'?5:4);
+ if(k==='pair')return f95(c)>=12;
+ if(k==='classic')return EASYC.test(c.id)&&f95(c)>=4;
+ return false}
+function difficulty(c){const b=baseDiff(c);if(b==='hard')return 'hard';if(isBroad(c))return 'easy';const d=decOf(c);return d!==null&&d<1990?'old':'medium'}
+
+// Pools by difficulty. DAILY = 6 broad + 1 BALL KNOWER play. BALLKNOWER = 7 hard.
 // Each pool runs as one long cycle with question types spread evenly (stride ordering):
 // nothing in a pool repeats until the whole pool has been used; then it reshuffles.
-const KIND=c=>c.gen||'classic',DIFF={easy:[],medium:[],hard:[]};CATS.forEach(c=>DIFF[difficulty(c)].push(c));
+const KIND=c=>c.gen||'classic',DIFF={easy:[],medium:[],hard:[],old:[]};CATS.forEach(c=>DIFF[difficulty(c)].push(c));
 const CYC={};
 function cycleList(name,n){const key=name+n;if(CYC[key])return CYC[key];const pool=DIFF[name],g={};pool.forEach(c=>(g[KIND(c)]=g[KIND(c)]||[]).push(c));const r=rng(hash('cycle'+key)),items=[];
  Object.keys(g).sort().forEach(k=>{const L=shuffled(hash('k'+k+key),g[k]);L.forEach((c,i)=>items.push([(i+0.5+(r()-0.5)*0.9)/L.length,c]))});
  return CYC[key]=items.sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
 function takeFrom(name,day,count){const N=DIFF[name].length,out=[];if(!N)return out;let pos=day*count;while(out.length<Math.min(count,N)){const c=cycleList(name,Math.floor(pos/N))[pos%N];if(!out.includes(c))out.push(c);pos++}return out}
-function dailyCats(day,mode){return mode==='bk'?takeFrom('hard',day,PLAYS):takeFrom('easy',day,5).concat(takeFrom('medium',day,2))}
-const pickCats=(seed,mode)=>mode==='bk'?shuffled(seed,DIFF.hard).slice(0,PLAYS):shuffled(seed,DIFF.easy).slice(0,5).concat(shuffled(seed+1,DIFF.medium).slice(0,2));
+function dailyCats(day,mode){return mode==='bk'?takeFrom('hard',day,PLAYS):takeFrom('easy',day,PLAYS-1).concat(takeFrom('medium',day,1))}
+const pickCats=(seed,mode)=>mode==='bk'?shuffled(seed,DIFF.hard).slice(0,PLAYS):shuffled(seed,DIFF.easy).slice(0,PLAYS-1).concat(shuffled(seed+1,DIFF.medium).slice(0,1));
 const spot=yd=>yd>=100?'TD':yd===50?'MID':yd<50?'OWN'+yd:'OPP'+(100-yd);
 
 let G=null,timer=null,MODE='daily';
@@ -443,14 +466,14 @@ function start(practice){
  $('resSec').classList.add('hidden');
  G.los=START;formation(START,true);cam=Math.max(0,X(START)-W*.42);hud();tick();
  $('qLbl').textContent="TODAY'S GAME";$('qTxt').textContent=`${G.cats.length} plays. One question each.`;
- info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p><button class="go" id="goBtn">START PLAY 1</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 5 plays are broad questions; the last 2 are tougher ball knower plays. The rarer the name, the longer the run.</p><button class="go" id="goBtn">START PLAY 1</button>`);
+ info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p><button class="go" id="goBtn">START PLAY 1</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 6 plays are broad questions; the last one is a tougher ball knower play. The rarer the name, the longer the run.</p><button class="go" id="goBtn">START PLAY 1</button>`);
  $('goBtn').onclick=snap;
 }
 function snap(){
  const c=G.cats[G.i];
  if(G.yd>=100){G.yd=START;formation(START,true)}
  G.p={cat:c,misses:0,t:CLOCK,live:true,tried:new Set()};
- $('qLbl').innerHTML=`PLAY ${G.i+1} · BALL ON ${spot(G.yd)}`+(G.mode==='daily'&&G.i>=5?'<span class="hardtag">BALL KNOWER PLAY</span>':'');$('qTxt').textContent=c.t;
+ $('qLbl').innerHTML=`PLAY ${G.i+1} · BALL ON ${spot(G.yd)}`+(G.mode==='daily'&&G.i>=PLAYS-1?'<span class="hardtag">BALL KNOWER PLAY</span>':'');$('qTxt').textContent=c.t;
  lockModes(true);
  $('infoBox').classList.add('hidden');$('playArea').classList.remove('hidden');
  $('msg').textContent='';$('sug').innerHTML='';$('guess').value='';$('guess').disabled=false;$('snapBtn').disabled=false;
