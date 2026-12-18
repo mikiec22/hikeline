@@ -127,3 +127,10 @@ create policy "first visitor saves today's game" on public.daily_games for inser
   with check (game_day = (now() at time zone 'America/New_York')::date);
 -- no update/delete: once a day's game is saved it can't be changed
 grant select, insert on public.daily_games to anon, authenticated;
+create or replace view public.leaderboard_week with (security_invoker = true) as
+  select p.username, p.is_guest, s.mode, sum(s.points)::int as total_points, sum(s.yards)::int as total_yards,
+         count(*)::int as games, sum(s.tds)::int as total_tds
+  from public.scores s join public.profiles p on p.id = s.user_id
+  where s.game_day >= date_trunc('week', now() at time zone 'America/New_York')::date
+  group by p.username, p.is_guest, s.mode;
+grant select on public.leaderboard_week to anon, authenticated;

@@ -44,6 +44,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .pager button{font:400 10px 'Press Start 2P',monospace;min-height:40px;padding:0 12px;background:transparent;color:inherit;border:2px solid #2c4a68;border-radius:4px}.pager button:disabled{opacity:.35}
 .lbt tr.gap td{text-align:center;font-size:12px;opacity:.6;padding:6px 0;border-top:2px dashed #2c4a68}
 .xpro{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border:2px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;line-height:1.35}.xpro:hover{border-color:var(--gold)}.xpro .ic{font-size:26px}.xpro b{color:light-dark(#a66b00,var(--gold))}.xpro .xgo{margin-left:auto;font-size:20px;opacity:.7}
+.sharebig{display:grid;gap:10px;margin:6px 0 10px}
+.sharebig .big{min-height:56px;border:0;border-radius:8px;background:var(--gold);color:#1a1300;font:400 13px 'Press Start 2P',monospace;box-shadow:0 4px 0 #a66b00}
+.sharebig .big2{min-height:52px;border:2px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);font:400 11px 'Press Start 2P',monospace}
+.sharebig .big:active{transform:translateY(2px);box-shadow:0 2px 0 #a66b00}
+.chal{margin:10px 0;padding:10px 12px;border:2px solid #e03131;border-radius:6px;font-size:15px;line-height:1.5}
+.chalres{font-size:16px;margin:4px 0 10px}.chalres:empty{display:none}
+.streak{margin:8px 0 0;font-size:15px}.streak:empty{display:none}.streakres{margin:0 0 8px;font-size:15px}.streakres:empty{display:none}
 </style>
 </head>
 <body>
@@ -194,13 +201,16 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
  <h2 id="resHead">FINAL</h2>
  <div class="total"><b id="totPts">0</b><span id="totSub">points</span></div>
  <p class="pct" id="pctMsg"></p>
+ <p class="streakres" id="streakRes"></p>
+ <div class="chalres" id="chalRes"></div>
+ <div class="sharebig"><button class="big" id="shareImgBtn">📤 SHARE MY SCORE</button><button class="big2" id="chalBtn">⚔️ CHALLENGE A FRIEND</button></div>
+ <div class="msg" id="shareMsg"></div>
  <div id="rows"></div>
  <h3 class="allh">Every possible answer</h3>
  <p class="alt">Tap a question to see every correct answer, its rarity, and how many yards it was worth.</p>
  <div id="allAns"></div>
  <div class="post" id="postMsg"></div>
- <div class="acts"><button class="pri" id="shareImgBtn">Share my result</button><button id="shareBtn">Copy results</button><button id="ydayBtn">Yesterday's game</button><button id="practiceBtn">Practice game</button></div>
- <div class="msg" id="shareMsg"></div>
+ <div class="acts"><button id="shareBtn">Copy results</button><button id="ydayBtn">Yesterday's game</button><button id="practiceBtn">Practice game</button></div>
  <a class="xpro" href="https://www.ropebreak.io/?ref=hikeline" target="_blank" rel="noopener"><span class="ic">🤼</span><span>Wrestling fan too? Play <b>Ropebreak</b>, our free daily wrestling trivia game</span><span class="xgo">›</span></a>
  <div class="stats" id="stats"></div>
  <p class="alt" id="nextGame"></p>
@@ -231,7 +241,7 @@ dialog ol{padding-left:20px}dialog li{margin:6px 0}
 <dialog id="lbDlg" aria-label="Leaderboard">
  <h2>LEADERBOARD</h2>
  <div class="seg" id="lbMode"><button data-v="daily" class="on">DAILY</button><button data-v="bk">BALLKNOWER</button></div>
- <div class="seg" id="lbPeriod"><button data-v="today" class="on">TODAY</button><button data-v="all">ALL-TIME</button></div>
+ <div class="seg" id="lbPeriod"><button data-v="today" class="on">TODAY</button><button data-v="week">THIS WEEK</button><button data-v="all">ALL-TIME</button></div>
  <div id="lbBody"></div>
  <button class="go ghost" id="lbClose">CLOSE</button>
 </dialog>
@@ -517,8 +527,8 @@ function start(practice){
  $('resSec').classList.add('hidden');
  G.los=START;formation(START,true);cam=Math.max(0,X(START)-W*.42);hud();tick();
  $('qLbl').textContent="TODAY'S GAME";$('qTxt').textContent=`${G.cats.length} plays. One question each.`;
- if(yd)info(`<div class="kick">YESTERDAY'S ${MNAME(MODE).toUpperCase()} · KICKOFF</div><p>Missed yesterday? Here are the same 7 plays everyone got. Just for fun: it doesn't count toward the leaderboard or your streak.</p><button class="go" id="goBtn">START DRIVE</button>`);else info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p><p class="stb" id="stb"></p><button class="go" id="goBtn">START DRIVE</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 6 plays are broad questions; the last one is a tougher ball knower play. The rarer the name, the longer the run.</p><p class="stb" id="stb"></p><button class="go" id="goBtn">START DRIVE</button>`);
- if(!practice)scoreToBeat();
+ if(yd)info(`<div class="kick">YESTERDAY'S ${MNAME(MODE).toUpperCase()} · KICKOFF</div><p>Missed yesterday? Here are the same 7 plays everyone got. Just for fun: it doesn't count toward the leaderboard or your streak.</p><button class="go" id="goBtn">START DRIVE</button>`);else info(MODE==='bk'?`<div class="kick">BALLKNOWER · KICKOFF</div><p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history and deep-era rosters. Same field, same clock.</p>${chalBanner()}<p class="streak" id="streakLine"></p><p class="stb" id="stb"></p><button class="go" id="goBtn">START DRIVE</button>`:`<div class="kick">DAILY · KICKOFF</div><p>You start on your own 25. The first 6 plays are broad questions; the last one is a tougher ball knower play. The rarer the name, the longer the run.</p>${chalBanner()}<p class="streak" id="streakLine"></p><p class="stb" id="stb"></p><button class="go" id="goBtn">START DRIVE</button>`);
+ if(!practice){scoreToBeat();showStreak()}
  $('goBtn').onclick=()=>{if(!G.practice)track('start',G.mode);snap()};
 }
 function snap(){
@@ -664,6 +674,14 @@ function show(res,practice){
  $('stats').innerHTML=st?[['Played',st.played],['Streak',st.streak],['Best',st.best]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join(''):'';
  const label=`${MODE==='bk'?'BALLKNOWER':'DAILY'} ${practice==='yday'?'#'+Math.max(1,dayNum-1)+' (YESTERDAY)':practice?'PRACTICE':'#'+dayNum}`;
  const shareTxt=()=>`Hikeline ${label.replace('DAILY','Daily')}: ${tot} pts, ${yds} yds\n${res.map(emoji).join('')}${LASTPCT&&!practice?'\n'+LASTPCT:''}\nCan you beat me? 🏈 https://www.hikeline.io`;
+ showChalResult(tot,yds);
+ if(!practice){const sk=streakInfo(G.mode);$('streakRes').innerHTML=sk.n>1?`🔥 <b>${sk.n}-day streak!</b> Come back tomorrow at midnight ET to keep it going.`:`🔥 Streak started. Come back tomorrow to make it 2 days.`}else $('streakRes').innerHTML='';
+ $('chalBtn').style.display=practice?'none':'';
+ $('chalBtn').onclick=async()=>{
+  const url=chalLink(tot,yds),txt=`I scored ${tot} pts on today's Hikeline${G.mode==='bk'?' BALLKNOWER':''}. Think you can beat me? ⚔️🏈`;
+  try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt+' '+url);$('shareMsg').textContent='Challenge link copied. Send it to a friend.'}catch(e){$('shareMsg').textContent=txt+' '+url}
+ };
  $('shareBtn').onclick=async()=>{
   const txt=shareTxt();
   try{await navigator.clipboard.writeText(txt);$('shareMsg').textContent='Copied. Paste it in your group chat.'}catch(e){$('shareMsg').textContent=txt}
@@ -722,6 +740,7 @@ async function initBackend(){
  }catch(e){sb=null}
 }
 async function setUser(u){
+ setTimeout(()=>{Promise.all(['daily','bk'].map(loadServerStreak)).then(()=>showStreak()).catch(()=>{})},0);
  USER=u||null;UNAME=null;GUEST=!!(USER&&USER.is_anonymous);
  if(USER){const {data}=await sb.from('profiles').select('username').eq('id',USER.id).maybeSingle();UNAME=data&&data.username||USER.user_metadata&&USER.user_metadata.username||(GUEST?'Guest':'player')}
  $('acctBtn').textContent=USER&&!GUEST?UNAME.toUpperCase():'SIGN IN';$('acctBtn').classList.toggle('in',!!USER&&!GUEST);
@@ -755,12 +774,54 @@ async function myRank(m){
  showPct(worse,data.length);return [better+1,data.length];
 }
 let LASTPCT='';
+// ===== FRIEND CHALLENGES: ?c=<base64 {u:name,p:points,y:yards,d:day,m:mode}>
+let CHAL=null;
+try{const q=new URLSearchParams(location.search).get('c');if(q){const o=JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/')))));
+ if(o&&typeof o.p==='number'&&/^\d{4}-\d\d-\d\d$/.test(o.d)&&(o.m==='daily'||o.m==='bk'))CHAL={u:String(o.u||'').slice(0,24),p:o.p,y:+o.y||0,d:o.d,m:o.m}}}catch(e){}
+const chalName=()=>UNAME&&!GUEST?UNAME:'Your friend';
+function chalLink(tot,yds){
+ const o={u:UNAME&&!/^Guest_/i.test(UNAME)?UNAME:'',p:tot,y:yds,d:today,m:G.mode};
+ const b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ return 'https://www.hikeline.io/?c='+b+(G.mode==='bk'?'#ballknower':'');
+}
+function chalBanner(){
+ if(!CHAL||CHAL.m!==MODE)return '';
+ const who=esc(CHAL.u||'Your friend');
+ return CHAL.d===today?`<p class="chal">⚔️ <b>${who}</b> challenged you: <b>${CHAL.p} pts · ${CHAL.y} yds</b> on today's ${MNAME(MODE)}. Beat it!</p>`
+  :`<p class="chal">⚔️ <b>${who}</b> challenged you to Hikeline. Their score was from an earlier day, so play today's game and send a challenge back.</p>`;
+}
+function showChalResult(tot,yds){
+ const el=$('chalRes');if(!el)return;el.innerHTML='';
+ if(!CHAL||CHAL.d!==today||CHAL.m!==G.mode||G.practice)return;
+ const who=esc(CHAL.u||'your friend'),me=tot*1000+yds,them=CHAL.p*1000+CHAL.y;
+ el.innerHTML=me>them?`🏆 <b>You beat ${who}!</b> ${tot} to ${CHAL.p}. Send it back to them.`:me===them?`🤝 <b>Dead even with ${who}.</b> ${tot} pts each.`:`😤 <b>${who} wins this one,</b> ${CHAL.p} to ${tot}. Challenge someone else or get them tomorrow.`;
+}
 async function scoreToBeat(){
  const el=$('stb');if(!el||!LIVE())return;const m=MODE;
  const q=f=>sb.from('scores').select('points,yards,profiles('+f+')').eq('mode',m).eq('game_day',today).order('points',{ascending:false}).order('yards',{ascending:false}).limit(1);
  let {data,error}=await q('username');if(error||!$('stb')||m!==MODE)return;
  const r=data&&data[0];
  $('stb').innerHTML=r?`🏆 SCORE TO BEAT: <b>${r.points} pts · ${r.yards} yds</b><br><span>${esc(r.profiles&&r.profiles.username||'?')}</span>`:'🏆 No scores yet today. <b>Be the first MVP.</b>';
+}
+// ===== STREAKS: device streak, upgraded to the account's real streak when signed in
+function dayStr(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+let SRV_STREAK={};
+async function loadServerStreak(m){
+ if(!LIVE()||!USER)return;
+ const {data}=await sb.from('scores').select('game_day').eq('user_id',USER.id).eq('mode',m).order('game_day',{ascending:false}).limit(400);
+ if(!data||!data.length){SRV_STREAK[m]={n:0,last:null};return}
+ let n=0,d=new Date(data[0].game_day+'T12:00');const days=new Set(data.map(r=>r.game_day));
+ while(days.has(dayStr(d))){n++;d.setDate(d.getDate()-1)}
+ SRV_STREAK[m]={n,last:data[0].game_day};
+}
+function streakInfo(m){
+ const st=store.get('stats:'+m)||{streak:0,last:null},sv=SRV_STREAK[m];
+ let n=st.streak||0,last=st.last;if(sv&&sv.n>=n){n=sv.n;last=sv.last}
+ const alive=last===today||last===YDAY;return {n:alive?n:0,playedToday:last===today,last};
+}
+function showStreak(){
+ const el=$('streakLine');if(!el)return;const s=streakInfo(MODE);
+ el.innerHTML=s.n>0&&!s.playedToday?`🔥 You're on a <b>${s.n}-day streak</b>. Finish today's drive to keep it alive!`:s.n===0&&(store.get('stats:'+MODE)||{}).played?`Start a new streak today 🔥`:'';
 }
 function showPct(worse,total){
  const el=$('pctMsg');if(!el)return;
@@ -834,12 +895,13 @@ async function renderLb(){
    const {data:mine}=await sb.from('scores').select('points,yards,grid').eq('mode',LB.m).eq('game_day',today).eq('user_id',USER.id).maybeSingle();
    if(mine){const {count}=await sb.from('scores').select('id',{count:'exact',head:true}).eq('mode',LB.m).eq('game_day',today).or(`points.gt.${mine.points},and(points.eq.${mine.points},yards.gt.${mine.yards})`);
     me={u:UNAME,gu:GUEST,a:mine.points,b:mine.yards,g:mine.grid,rank:(count||0)+1}}}}
- else{const q=f=>sb.from('leaderboard_alltime').select(f).eq('mode',LB.m).order('total_points',{ascending:false}).limit(LBMAX);
-  let {data,error}=await q('username,is_guest,total_points,total_yards,games');if(error)({data}=await q('username,total_points,total_yards,games'));
+ else{const VIEW=LB.p==='week'?'leaderboard_week':'leaderboard_alltime';const q=f=>sb.from(VIEW).select(f).eq('mode',LB.m).order('total_points',{ascending:false}).limit(LBMAX);
+  let {data,error}=await q('username,is_guest,total_points,total_yards,games');if(error)({data,error}=await q('username,total_points,total_yards,games'));
+  if(error&&LB.p==='week'){body.innerHTML='<p>The weekly leaderboard is coming soon.</p>';return}
   rows=(data||[]).map(r=>({u:r.username,gu:r.is_guest,a:r.total_points,b:r.games,g:''}));
   if(UNAME&&!rows.some(r=>r.u===UNAME)){
-   const {data:mine}=await sb.from('leaderboard_alltime').select('total_points,games').eq('mode',LB.m).eq('username',UNAME).maybeSingle();
-   if(mine){const {count}=await sb.from('leaderboard_alltime').select('username',{count:'exact',head:true}).eq('mode',LB.m).gt('total_points',mine.total_points);
+   const {data:mine}=await sb.from(VIEW).select('total_points,games').eq('mode',LB.m).eq('username',UNAME).maybeSingle();
+   if(mine){const {count}=await sb.from(VIEW).select('username',{count:'exact',head:true}).eq('mode',LB.m).gt('total_points',mine.total_points);
     me={u:UNAME,gu:GUEST,a:mine.total_points,b:mine.games,g:'',rank:(count||0)+1}}}}
  if(!rows.length){body.innerHTML='<p>No scores yet. Be the first.</p>';return}
  const myIdx=rows.findIndex(r=>today_?USER&&r.id===USER.id:r.u===UNAME);
