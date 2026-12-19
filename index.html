@@ -63,6 +63,33 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .drbig{display:flex;align-items:baseline;gap:10px;margin:6px 0 12px}.drbig b{font:400 40px 'Press Start 2P',monospace;color:light-dark(#a66b00,var(--gold))}
 .bkcta{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;margin:6px 0 14px;padding:14px;border:2px solid #e03131;border-radius:8px;background:#1a0b0b;color:#fff;font-size:16px}
 .bkcta .go2{font:400 10px 'Press Start 2P',monospace;color:#ffd43b;line-height:1.6}
+#homeSec{display:none;background:var(--night);color:#fff;padding:18px 0 26px}
+body.home #homeSec{display:block}
+body.home .game,body.home main.play,body.home #resSec{display:none!important}
+.hero{display:grid;gap:6px;margin-bottom:16px}
+.hero h2{margin:0;font:400 clamp(17px,5vw,24px)/1.35 'Press Start 2P',monospace;color:var(--gold);text-shadow:3px 3px 0 #a61e1e}
+.hero p{margin:0;color:#c9d6e3;font-size:16px}
+.games{display:grid;gap:12px}
+@media(min-width:720px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gcard{display:grid;grid-template-rows:auto auto 1fr auto auto auto;gap:8px;background:#0a1420;border:3px solid #2c4a68;border-radius:8px;padding:16px;text-align:left;color:#fff;font:inherit;cursor:pointer;min-height:44px}
+.gcard:hover,.gcard:focus-visible{border-color:var(--gold)}
+.gcard .tag{justify-self:start;font:400 10px 'Press Start 2P',monospace;padding:6px 8px;border-radius:3px;background:var(--gold);color:#1a1300}
+.gcard h3{margin:2px 0 0;font:800 22px/1.15 Barlow}
+.gcard p{margin:0;color:#b9c8d8;font-size:15px;line-height:1.45}
+.gcard .meta{font-size:13px;color:#8aa0b6}
+.gcard .st{font-weight:700;font-size:14px;color:var(--gold)}.gcard .st:empty{display:none}
+.gcard .playb{justify-self:stretch;text-align:center;background:var(--gold);color:#1a1300;border-bottom:4px solid #c99700;border-radius:6px;padding:12px;font:400 12px 'Press Start 2P',monospace}
+.gcard.bkc{border-color:#5c2430}.gcard.bkc .tag,.gcard.bkc .playb{background:#e03131;color:#fff}.gcard.bkc .playb{border-bottom-color:#9b1c1c}
+.gcard.gdc{border-color:#1f4d2b}.gcard.gdc .tag,.gcard.gdc .playb{background:#2f9e44;color:#fff}.gcard.gdc .playb{border-bottom-color:#1e6b2e}
+.gcard.drc{border-color:#1e4a6e}.gcard.drc .tag,.gcard.drc .playb{background:#4dabf7;color:#04121f}.gcard.drc .playb{border-bottom-color:#1c7ed6}
+.homecd{margin:14px 0 0;color:#8aa0b6;font-size:14px}
+.chban{display:none;margin:0 0 14px;padding:14px;border:3px solid var(--gold);border-radius:8px;background:#1f1a05;color:#fff;text-align:center}
+.chban.on{display:block}.chban h3{margin:0 0 6px;font:400 13px/1.5 "Press Start 2P",monospace;color:var(--gold)}
+.chban p{margin:0 0 10px;font-weight:700;font-size:17px}
+.chban button{font:400 12px 'Press Start 2P',monospace;padding:12px 16px;border:0;border-radius:6px;background:var(--gold);color:#1a1300;cursor:pointer;min-height:44px}
+.stkban{display:none;margin:0 0 14px;padding:12px 14px;border:2px solid #ff922b;border-radius:8px;background:#2a1a0a;color:#ffd8a8;font-weight:800;font-size:16px;line-height:1.35}.stkban.on{display:block}
+.backhome{margin-top:12px;background:transparent;border:0;color:#9fb3c8;font:400 10px 'Press Start 2P',monospace;padding:6px 0;min-height:32px;cursor:pointer}.backhome:disabled{opacity:.4}
+.logo{cursor:pointer}
 </style>
 </head>
 <body>
@@ -125,8 +152,31 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .q span{font:400 10px 'Press Start 2P',monospace;color:#9fb3c8}
 .q h2{margin:6px 0 0;font:800 clamp(22px,5vw,30px)/1.15 Barlow;color:#fff}
 </style>
+<section id="homeSec" aria-label="Choose a game">
+ <div class="wrap">
+  <div class="chban" id="chBan" role="status"><h3>⚔️ YOU'VE BEEN CHALLENGED</h3><p id="chTxt"></p><button type="button" id="chGo">ACCEPT THE CHALLENGE</button></div>
+  <div class="stkban" id="stkBan" role="status"></div>
+  <div class="hero"><h2>PICK YOUR GAME</h2><p>Four free NFL trivia games. Name players, gain yards, score touchdowns. New games every night at midnight Eastern.</p></div>
+  <div class="games">
+   <button class="gcard" data-go="daily"><span class="tag">DAILY</span><h3>The Daily Drive</h3>
+    <p>7 plays. Name one player who fits each question before the 35-second play clock runs out. Common answers gain a few yards; rare deep cuts break off big runs. Drive 75 yards for a touchdown.</p>
+    <span class="meta">About 5 minutes · leaderboard · streaks</span><span class="st" id="hsDaily"></span><span class="playb">PLAY DAILY</span></button>
+   <button class="gcard bkc" data-go="bk"><span class="tag">BALLKNOWER</span><h3>Ballknower Mode</h3>
+    <p>7 harder questions for real ball knowers: jersey numbers, colleges, draft history, deep-era rosters and QB connections. Same field, same clock.</p>
+    <span class="meta">For die-hards · leaderboard</span><span class="st" id="hsBk"></span><span class="playb">PLAY BALLKNOWER</span></button>
+   <button class="gcard gdc" data-go="gd"><span class="tag">GAME DAY</span><h3>Game Day Drive</h3>
+    <p>A 3-play bonus drive about a real NFL matchup on today's schedule, starting at the opponent's 40. One question per team, then a rivalry play. New drives every game day.</p>
+    <span class="meta">About 2 minutes · just for fun</span><span class="st" id="hsGd"></span><span class="playb">PICK A MATCHUP</span></button>
+   <button class="gcard drc" data-go="drill"><span class="tag">2-MIN DRILL</span><h3>Two-Minute Drill</h3>
+    <p>One big question. Two minutes on the clock. Name as many players as you can. Rarer names are worth more yards. See everyone you missed when time runs out.</p>
+    <span class="meta">2 minutes · one drill a day</span><span class="st" id="hsDrill"></span><span class="playb">START THE DRILL</span></button>
+  </div>
+  <p class="homecd" id="homeCd"></p>
+ </div>
+</section>
 <section class="game">
  <div class="wrap">
+  <button class="backhome" id="backHome">‹ ALL GAMES</button>
   <div class="modes" role="tablist"><button id="mDaily" class="on" data-m="daily" role="tab">DAILY</button><button id="mBk" class="bk" data-m="bk" role="tab">BALLKNOWER</button></div>
   <div class="xmodes"><button id="gdBtn">🏈 GAME DAY</button><button id="drillBtn">⏱ 2-MIN DRILL</button></div>
   <div class="acctbar"><button id="lbBtn">LEADERBOARD</button><button id="acctBtn">SIGN IN</button></div>
@@ -587,7 +637,7 @@ function openGameDay(){
  $('gdList').innerHTML=!games.length?'<p>No NFL games on the schedule right now. Game Day drives return when the next games are set.</p>':
   (isToday?'':`<p class="chal">No NFL games today. Next game day: <b>${new Date(day+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</b>. Drives unlock that day.</p>`)+
   games.map(g=>{const r=store.get('gd:'+g[0]+':'+g[2]+g[3]);return `<button class="gdg" data-a="${g[2]}" data-h="${g[3]}" ${isToday?'':'disabled'}><b>${esc(TN[g[2]]||g[2])} @ ${esc(TN[g[3]]||g[3])}</b><span>${kick(g[0],g[1])}${r?` · you scored ${r.pts}`:''}</span></button>`}).join('');
- $('gdList').querySelectorAll('.gdg').forEach(b=>b.onclick=()=>{$('gdDlg').close();start('gd',{a:b.dataset.a,h:b.dataset.h});scrollTo({top:0,behavior:'smooth'})});
+ $('gdList').querySelectorAll('.gdg').forEach(b=>b.onclick=()=>{$('gdDlg').close();document.body.classList.remove('home');start('gd',{a:b.dataset.a,h:b.dataset.h});scrollTo({top:0,behavior:'smooth'})});
  $('gdDlg').showModal();
 }
 
@@ -848,7 +898,7 @@ async function initBackend(){
  }catch(e){sb=null}
 }
 async function setUser(u){
- setTimeout(()=>{Promise.all(['daily','bk'].map(loadServerStreak)).then(()=>showStreak()).catch(()=>{})},0);
+ setTimeout(()=>{Promise.all(['daily','bk'].map(loadServerStreak)).then(()=>{showStreak();if(document.body.classList.contains('home'))homeStatus()}).catch(()=>{})},0);
  USER=u||null;UNAME=null;GUEST=!!(USER&&USER.is_anonymous);
  if(USER){const {data}=await sb.from('profiles').select('username').eq('id',USER.id).maybeSingle();UNAME=data&&data.username||USER.user_metadata&&USER.user_metadata.username||(GUEST?'Guest':'player')}
  $('acctBtn').textContent=USER&&!GUEST?UNAME.toUpperCase():'SIGN IN';$('acctBtn').classList.toggle('in',!!USER&&!GUEST);
@@ -1035,7 +1085,7 @@ $('lbPeriod').onclick=e=>{const b=e.target.closest('button');if(b){LB.p=b.datase
 $('lbBtn').onclick=()=>openLb();$('acctBtn').onclick=()=>openAcct(GUEST?'name':USER?'me':'in');
 $('acctClose').onclick=()=>$('acctDlg').close();$('lbClose').onclick=()=>$('lbDlg').close();
 
-function lockModes(on){$('mDaily').disabled=on;$('mBk').disabled=on;$('gdBtn').disabled=on;$('drillBtn').disabled=on}
+function lockModes(on){$('backHome').disabled=on;$('mDaily').disabled=on;$('mBk').disabled=on;$('gdBtn').disabled=on;$('drillBtn').disabled=on}
 function setMode(m){
  MODE=m;store.set('mode',m);
  $('mDaily').classList.toggle('on',m==='daily');$('mBk').classList.toggle('on',m==='bk');
@@ -1048,8 +1098,34 @@ function setMode(m){
 $('gdBtn').onclick=openGameDay;$('drillBtn').onclick=openDrill;$('drClose').onclick=()=>{if(DR){clearInterval(DR.t);endDrill()}else $('drDlg').close()};$('drDlg').addEventListener('cancel',e=>{if(DR){e.preventDefault();clearInterval(DR.t);endDrill()}});$('gdClose').onclick=()=>$('gdDlg').close();
 $('mDaily').onclick=()=>setMode('daily');$('mBk').onclick=()=>setMode('bk');
 window.addEventListener('hashchange',()=>{const m=location.hash==='#ballknower'?'bk':'daily';if(m!==MODE&&!(G&&G.p&&G.p.live))setMode(m)});
-if(!store.get('stats:daily')&&!store.get('stats'))try{$('how').showModal()}catch(e){}
+// ===== HOME SCREEN: pick a game
+function etLeft(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));const m=1440-(p.hour*60+p.minute);return `${Math.floor(m/60)}h ${m%60}m`}
+function homeStatus(){
+ const d=store.get('day:daily:'+today)||store.get('day:'+today),b=store.get('day:bk:'+today),dr=store.get('drill:'+today);
+ const pts=r=>r.reduce((a,x)=>a+(x.td?7:0)+(x.fg?3:0),0);
+ const sk=streakInfo('daily');
+ $('hsDaily').textContent=d?`✓ Played today: ${pts(d)} pts${sk.n>1?` · 🔥 ${sk.n}-day streak`:''}`:sk.n>0?`🔥 ${sk.n}-day streak. Play today to keep it alive`:'New game ready';
+ $('hsBk').textContent=b?`✓ Played today: ${pts(b)} pts`:'New game ready';
+ const g=gdGames();$('hsGd').textContent=!g.games.length?'No games scheduled':g.isToday?`${g.games.length} game${g.games.length>1?'s':''} today`:`Next game day: ${new Date(g.day+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`;
+ $('hsDrill').textContent=dr?`✓ Named ${dr.found.length} today`:"Today's drill is ready";
+ $('homeCd').textContent=`New games in ${etLeft()} (midnight ET).`;
+ const st=$('stkBan');if(sk.n>0&&!sk.playedToday){st.textContent=`🔥 You're on a ${sk.n}-day streak. Play today's Daily to keep it alive!`;st.classList.add('on')}else st.classList.remove('on');
+ const cb=$('chBan');if(CHAL&&CHAL.d===today){$('chTxt').textContent=`${CHAL.u||'Your friend'} scored ${CHAL.p} pts · ${CHAL.y} yds on today's ${MNAME(CHAL.m)}. Can you beat it?`;cb.classList.add('on')}else cb.classList.remove('on');
+}
+function home(){homeStatus();document.body.classList.add('home');$('pnum').textContent='Daily football trivia';scrollTo({top:0})}
+function go(m){
+ if(m==='gd'){openGameDay();return}
+ if(m==='drill'){openDrill();return}
+ document.body.classList.remove('home');setMode(m);scrollTo({top:0});
+}
+document.querySelectorAll('.gcard').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$('chGo').onclick=()=>go(CHAL.m);
+document.querySelector('.logo').addEventListener('click',()=>{if(!$('mDaily').disabled)home()});
+$('backHome').onclick=()=>{if(!$('mDaily').disabled)home()};
+$('drDlg').addEventListener('close',()=>{if(document.body.classList.contains('home'))homeStatus()});
+setInterval(()=>{if(document.body.classList.contains('home'))$('homeCd').textContent=`New games in ${etLeft()} (midnight ET).`},30000);
 setMode(location.hash==='#ballknower'?'bk':(store.get('mode')||'daily'));
+if(location.hash==='#ballknower'&&!CHAL)$('pnum').textContent=$('pnum').textContent;else home();
 initBackend();
 }
 </script>
