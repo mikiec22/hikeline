@@ -35,3 +35,8 @@ Useful options: `--min 5 --max 400` (answer-count limits), `--dry` (preview coun
 Until step 3 is done, the game shows "coming soon" and keeps stats on the device.
 Note: scores are submitted by the browser, so a determined cheater could fake one; a server-side check
 (Supabase Edge Function) can be added later.
+
+
+## Game Day schedule
+Game Day mode reads the upcoming NFL schedule. Refresh it with nflverse `schedules/games.csv`:
+`python3 generator/schedule.py games.csv index.html`
