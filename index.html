@@ -61,6 +61,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .drfound{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.drfound span{font-size:14px;padding:4px 8px;border-radius:4px;border:2px solid var(--line)}.drfound i{font-style:normal;opacity:.7;font-size:12px}
 .drfound .r2{border-color:#2f9e44}.drfound .r3{border-color:#1c7ed6}.drfound .r4{border-color:#9c36b5}.drfound .r5{border-color:#f59f00}.drfound.miss span{opacity:.8}
 .drbig{display:flex;align-items:baseline;gap:10px;margin:6px 0 12px}.drbig b{font:400 40px 'Press Start 2P',monospace;color:light-dark(#a66b00,var(--gold))}
+.bkcta{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;margin:6px 0 14px;padding:14px;border:2px solid #e03131;border-radius:8px;background:#1a0b0b;color:#fff;font-size:16px}
+.bkcta .go2{font:400 10px 'Press Start 2P',monospace;color:#ffd43b;line-height:1.6}
 </style>
 </head>
 <body>
@@ -90,9 +92,6 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .modes button.on{background:var(--gold);color:#1a1300;border-color:var(--gold)}
 .modes button.bk.on{background:#e03131;color:#fff;border-color:#e03131}
 .modes button:disabled{opacity:.5}
-.modes button.bk:not(.on):not(:disabled){color:#fff;animation:bkPulse 1.6s ease-in-out infinite}
-@keyframes bkPulse{0%,100%{border-color:#e03131;box-shadow:0 0 0 0 rgba(224,49,49,0)}50%{border-color:#ffd43b;box-shadow:0 0 10px 2px rgba(255,212,59,.55)}}
-@media (prefers-reduced-motion:reduce){.modes button.bk:not(.on){animation:none;border-color:#e03131}}
 .acctbar{display:flex;gap:8px;margin-top:8px}
 .acctbar button{flex:1;min-height:44px;background:transparent;color:#dbe4ee;border:2px solid #2c4a68;border-radius:4px;font:400 10px 'Press Start 2P',monospace}
 .acctbar button.in{color:var(--gold);border-color:var(--gold)}
@@ -216,6 +215,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
  <div class="chalres" id="chalRes"></div>
  <div class="sharebig"><button class="big" id="shareImgBtn">📤 SHARE MY SCORE</button><button class="big2" id="chalBtn">⚔️ CHALLENGE A FRIEND</button></div>
  <div class="msg" id="shareMsg"></div>
+ <div id="bkCta"></div>
  <div id="rows"></div>
  <h3 class="allh">Every possible answer</h3>
  <p class="alt">Tap a question to see every correct answer, its rarity, and how many yards it was worth.</p>
@@ -780,6 +780,9 @@ function show(res,practice){
  const label=practice==='gd'&&G.gd?`GAME DAY ${G.gd.a} @ ${G.gd.h}`:`${MODE==='bk'?'BALLKNOWER':'DAILY'} ${practice==='yday'?'#'+Math.max(1,dayNum-1)+' (YESTERDAY)':practice?'PRACTICE':'#'+dayNum}`;
  const shareTxt=()=>`Hikeline ${label.replace('DAILY','Daily')}: ${tot} pts, ${yds} yds\n${res.map(emoji).join('')}${LASTPCT&&!practice?'\n'+LASTPCT:''}\nCan you beat me? 🏈 https://www.hikeline.io`;
  showChalResult(tot,yds);
+ {const el=$('bkCta'),bkDone=store.get('day:bk:'+today);
+  el.innerHTML=G.mode==='daily'&&!practice&&!bkDone?`<button class="bkcta" id="bkGo"><span>🧠 Scored ${tot}? Think you're a <b>ball knower</b>?</span><span class="go2">Try today's harder game: BALLKNOWER ›</span></button>`:'';
+  if($('bkGo'))$('bkGo').onclick=()=>{setMode('bk');scrollTo({top:0,behavior:'smooth'})}}
  if(!practice){const sk=streakInfo(G.mode);$('streakRes').innerHTML=sk.n>1?`🔥 <b>${sk.n}-day streak!</b> Come back tomorrow at midnight ET to keep it going.`:`🔥 Streak started. Come back tomorrow to make it 2 days.`}else $('streakRes').innerHTML='';
  $('chalBtn').style.display=practice?'none':'';
  $('chalBtn').onclick=async()=>{
