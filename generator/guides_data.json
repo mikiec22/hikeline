@@ -1,0 +1,2521 @@
+{
+"f": {
+"pass5000": [
+[
+"Peyton Manning",
+2013,
+"DEN",
+5477
+],
+[
+"Drew Brees",
+2011,
+"NO",
+5476
+],
+[
+"Tom Brady",
+2021,
+"TB",
+5316
+],
+[
+"Patrick Mahomes",
+2022,
+"KC",
+5250
+],
+[
+"Tom Brady",
+2011,
+"NE",
+5235
+],
+[
+"Drew Brees",
+2016,
+"NO",
+5208
+],
+[
+"Drew Brees",
+2012,
+"NO",
+5177
+],
+[
+"Drew Brees",
+2013,
+"NO",
+5162
+],
+[
+"Ben Roethlisberger",
+2018,
+"PIT",
+5129
+],
+[
+"Jameis Winston",
+2019,
+"TB",
+5109
+],
+[
+"Patrick Mahomes",
+2018,
+"KC",
+5097
+],
+[
+"Matthew Stafford",
+2011,
+"DET",
+5091
+],
+[
+"Drew Brees",
+2008,
+"NO",
+5069
+],
+[
+"Justin Herbert",
+2021,
+"LAC",
+5014
+]
+],
+"rush2000": [
+[
+"Adrian Peterson",
+2012,
+"MIN",
+2097
+],
+[
+"Jamal Lewis",
+2003,
+"BAL",
+2063
+],
+[
+"Derrick Henry",
+2020,
+"TEN",
+2027
+],
+[
+"Chris Johnson",
+2009,
+"TEN",
+2006
+],
+[
+"Saquon Barkley",
+2024,
+"PHI",
+2005
+]
+],
+"rush1800": [
+[
+"Adrian Peterson",
+2012,
+"MIN",
+2097
+],
+[
+"Jamal Lewis",
+2003,
+"BAL",
+2063
+],
+[
+"Derrick Henry",
+2020,
+"TEN",
+2027
+],
+[
+"Chris Johnson",
+2009,
+"TEN",
+2006
+],
+[
+"Saquon Barkley",
+2024,
+"PHI",
+2005
+],
+[
+"Derrick Henry",
+2024,
+"BAL",
+1921
+],
+[
+"Ahman Green",
+2003,
+"GB",
+1883
+],
+[
+"Shaun Alexander",
+2005,
+"SEA",
+1880
+],
+[
+"Tiki Barber",
+2005,
+"NYG",
+1860
+],
+[
+"Ricky Williams",
+2002,
+"MIA",
+1853
+],
+[
+"DeMarco Murray",
+2014,
+"DAL",
+1845
+],
+[
+"LaDainian Tomlinson",
+2006,
+"LAC",
+1815
+],
+[
+"Jonathan Taylor",
+2021,
+"IND",
+1811
+]
+],
+"rush1000_count": 406,
+"rush1000_by_year": [
+[
+1999,
+14
+],
+[
+2000,
+23
+],
+[
+2001,
+15
+],
+[
+2002,
+17
+],
+[
+2003,
+18
+],
+[
+2004,
+18
+],
+[
+2005,
+16
+],
+[
+2006,
+23
+],
+[
+2007,
+17
+],
+[
+2008,
+16
+],
+[
+2009,
+15
+],
+[
+2010,
+17
+],
+[
+2011,
+15
+],
+[
+2012,
+16
+],
+[
+2013,
+13
+],
+[
+2014,
+13
+],
+[
+2015,
+7
+],
+[
+2016,
+12
+],
+[
+2017,
+9
+],
+[
+2018,
+9
+],
+[
+2019,
+16
+],
+[
+2020,
+9
+],
+[
+2021,
+7
+],
+[
+2022,
+16
+],
+[
+2023,
+12
+],
+[
+2024,
+16
+],
+[
+2025,
+17
+],
+[
+2026,
+10
+]
+],
+"rush1000_most": [
+[
+"Frank Gore",
+9
+],
+[
+"Adrian Peterson",
+8
+],
+[
+"LaDainian Tomlinson",
+8
+],
+[
+"Steven Jackson",
+8
+],
+[
+"Jamal Lewis",
+7
+],
+[
+"Derrick Henry",
+7
+],
+[
+"Edgerrin James",
+7
+],
+[
+"Chris Johnson",
+6
+],
+[
+"Ahman Green",
+6
+],
+[
+"Tiki Barber",
+6
+]
+],
+"te1000": [
+[
+"Travis Kelce",
+2020,
+"KC",
+1416
+],
+[
+"George Kittle",
+2018,
+"SF",
+1377
+],
+[
+"Mark Andrews",
+2021,
+"BAL",
+1361
+],
+[
+"Travis Kelce",
+2022,
+"KC",
+1338
+],
+[
+"Travis Kelce",
+2018,
+"KC",
+1336
+],
+[
+"Rob Gronkowski",
+2011,
+"NE",
+1327
+],
+[
+"Jimmy Graham",
+2011,
+"NO",
+1310
+],
+[
+"Tony Gonzalez",
+2004,
+"KC",
+1258
+],
+[
+"Trey McBride",
+2025,
+"ARI",
+1239
+],
+[
+"Travis Kelce",
+2019,
+"KC",
+1229
+],
+[
+"Jimmy Graham",
+2013,
+"NO",
+1215
+],
+[
+"Darren Waller",
+2020,
+"LV",
+1196
+],
+[
+"Brock Bowers",
+2024,
+"LV",
+1194
+],
+[
+"Rob Gronkowski",
+2015,
+"NE",
+1176
+],
+[
+"Tony Gonzalez",
+2007,
+"KC",
+1172
+],
+[
+"Zach Ertz",
+2018,
+"PHI",
+1163
+],
+[
+"Tony Gonzalez",
+2000,
+"KC",
+1160
+],
+[
+"Antonio Gates",
+2009,
+"LAC",
+1157
+],
+[
+"Trey McBride",
+2024,
+"ARI",
+1146
+],
+[
+"Jason Witten",
+2007,
+"DAL",
+1145
+],
+[
+"Darren Waller",
+2019,
+"LV",
+1145
+],
+[
+"Travis Kelce",
+2016,
+"KC",
+1125
+],
+[
+"Travis Kelce",
+2021,
+"KC",
+1125
+],
+[
+"Rob Gronkowski",
+2014,
+"NE",
+1124
+],
+[
+"Kellen Winslow",
+2007,
+"CLE",
+1106
+],
+[
+"Dallas Clark",
+2009,
+"IND",
+1106
+],
+[
+"George Kittle",
+2024,
+"SF",
+1106
+],
+[
+"Greg Olsen",
+2015,
+"CAR",
+1104
+],
+[
+"Antonio Gates",
+2005,
+"LAC",
+1101
+],
+[
+"Delanie Walker",
+2015,
+"TEN",
+1088
+],
+[
+"Rob Gronkowski",
+2017,
+"NE",
+1084
+],
+[
+"Greg Olsen",
+2016,
+"CAR",
+1073
+],
+[
+"Tony Gonzalez",
+2008,
+"KC",
+1058
+],
+[
+"George Kittle",
+2019,
+"SF",
+1053
+],
+[
+"Gary Barnidge",
+2015,
+"CLE",
+1043
+],
+[
+"Jason Witten",
+2012,
+"DAL",
+1039
+],
+[
+"Travis Kelce",
+2017,
+"KC",
+1038
+],
+[
+"Jason Witten",
+2009,
+"DAL",
+1030
+],
+[
+"Kyle Pitts",
+2021,
+"ATL",
+1026
+],
+[
+"George Kittle",
+2023,
+"SF",
+1020
+],
+[
+"Greg Olsen",
+2014,
+"CAR",
+1008
+],
+[
+"Jason Witten",
+2010,
+"DAL",
+1002
+]
+],
+"te1000_most": [
+[
+"Travis Kelce",
+7
+],
+[
+"George Kittle",
+4
+],
+[
+"Rob Gronkowski",
+4
+],
+[
+"Tony Gonzalez",
+4
+],
+[
+"Jason Witten",
+4
+],
+[
+"Greg Olsen",
+3
+],
+[
+"Jimmy Graham",
+2
+],
+[
+"Trey McBride",
+2
+]
+],
+"sacks16": [
+[
+"Myles Garrett",
+2025,
+"CLE",
+23.0
+],
+[
+"Michael Strahan",
+2001,
+"NYG",
+22.5
+],
+[
+"T.J. Watt",
+2021,
+"PIT",
+22.5
+],
+[
+"Jared Allen",
+2011,
+"MIN",
+22.0
+],
+[
+"Justin Houston",
+2014,
+"KC",
+22.0
+],
+[
+"J.J. Watt",
+2012,
+"HOU",
+20.5
+],
+[
+"J.J. Watt",
+2014,
+"HOU",
+20.5
+],
+[
+"Aaron Donald",
+2018,
+"LA",
+20.5
+],
+[
+"DeMarcus Ware",
+2008,
+"DAL",
+20.0
+],
+[
+"DeMarcus Ware",
+2011,
+"DAL",
+19.5
+],
+[
+"Aldon Smith",
+2012,
+"SF",
+19.5
+],
+[
+"Robert Mathis",
+2013,
+"IND",
+19.5
+],
+[
+"Shaquil Barrett",
+2019,
+"TB",
+19.5
+],
+[
+"Robert Quinn",
+2013,
+"LA",
+19.0
+],
+[
+"Chandler Jones",
+2019,
+"ARI",
+19.0
+],
+[
+"T.J. Watt",
+2023,
+"PIT",
+19.0
+],
+[
+"Jason Taylor",
+2002,
+"MIA",
+18.5
+],
+[
+"Von Miller",
+2012,
+"DEN",
+18.5
+],
+[
+"Robert Quinn",
+2021,
+"CHI",
+18.5
+],
+[
+"Nick Bosa",
+2022,
+"SF",
+18.5
+],
+[
+"Michael Strahan",
+2003,
+"NYG",
+18.0
+],
+[
+"Jason Babin",
+2011,
+"PHI",
+18.0
+],
+[
+"J.J. Watt",
+2015,
+"HOU",
+17.5
+],
+[
+"Trey Hendrickson",
+2023,
+"CIN",
+17.5
+],
+[
+"Josh Hines-Allen",
+2023,
+"JAX",
+17.5
+],
+[
+"Trey Hendrickson",
+2024,
+"CIN",
+17.5
+],
+[
+"La'Roi Glover",
+2000,
+"NO",
+17.0
+],
+[
+"Elvis Dumervil",
+2014,
+"BAL",
+17.0
+],
+[
+"Chandler Jones",
+2017,
+"ARI",
+17.0
+],
+[
+"Khalil Mack",
+2023,
+"LAC",
+17.0
+],
+[
+"Simeon Rice",
+1999,
+"ARI",
+16.5
+],
+[
+"Warren Sapp",
+2000,
+"TB",
+16.5
+],
+[
+"Shawne Merriman",
+2006,
+"LAC",
+16.5
+],
+[
+"Joey Porter",
+2008,
+"MIA",
+16.5
+],
+[
+"John Abraham",
+2008,
+"ATL",
+16.5
+],
+[
+"Elvis Dumervil",
+2009,
+"DEN",
+16.5
+],
+[
+"Jason Pierre-Paul",
+2011,
+"NYG",
+16.5
+],
+[
+"Danielle Hunter",
+2023,
+"MIN",
+16.5
+],
+[
+"Brian Burns",
+2025,
+"NYG",
+16.5
+],
+[
+"Adewale Ogunleye",
+2003,
+"MIA",
+16.0
+],
+[
+"Dwight Freeney",
+2004,
+"IND",
+16.0
+],
+[
+"Derrick Burgess",
+2005,
+"LV",
+16.0
+],
+[
+"James Harrison",
+2008,
+"PIT",
+16.0
+],
+[
+"J.J. Watt",
+2018,
+"HOU",
+16.0
+],
+[
+"Myles Garrett",
+2021,
+"CLE",
+16.0
+],
+[
+"Myles Garrett",
+2022,
+"CLE",
+16.0
+],
+[
+"Haason Reddick",
+2022,
+"PHI",
+16.0
+]
+],
+"rush200_games": [
+[
+"Adrian Peterson",
+2007,
+9,
+"REG",
+"MIN",
+"LAC",
+296
+],
+[
+"Jamal Lewis",
+2003,
+2,
+"REG",
+"BAL",
+"CLE",
+295
+],
+[
+"Jerome Harrison",
+2009,
+15,
+"REG",
+"CLE",
+"KC",
+286
+],
+[
+"Corey Dillon",
+2000,
+8,
+"REG",
+"CIN",
+"DEN",
+278
+],
+[
+"Shaun Alexander",
+2001,
+9,
+"REG",
+"SEA",
+"LV",
+266
+],
+[
+"Jamaal Charles",
+2009,
+17,
+"REG",
+"KC",
+"DEN",
+259
+],
+[
+"Saquon Barkley",
+2024,
+12,
+"REG",
+"PHI",
+"LA",
+255
+],
+[
+"DeMarco Murray",
+2011,
+7,
+"REG",
+"DAL",
+"LA",
+253
+],
+[
+"Jonathan Taylor",
+2020,
+17,
+"REG",
+"IND",
+"JAX",
+253
+],
+[
+"Mike Anderson",
+2000,
+14,
+"REG",
+"DEN",
+"NO",
+251
+],
+[
+"Doug Martin",
+2012,
+9,
+"REG",
+"TB",
+"LV",
+251
+],
+[
+"Derrick Henry",
+2020,
+17,
+"REG",
+"TEN",
+"HOU",
+250
+],
+[
+"Jonathan Taylor",
+2025,
+10,
+"REG",
+"IND",
+"ATL",
+244
+],
+[
+"LaDainian Tomlinson",
+2003,
+17,
+"REG",
+"LAC",
+"LV",
+243
+],
+[
+"Derrick Henry",
+2018,
+14,
+"REG",
+"TEN",
+"JAX",
+238
+],
+[
+"Le'Veon Bell",
+2016,
+14,
+"REG",
+"PIT",
+"BUF",
+236
+],
+[
+"Doug Martin",
+2015,
+11,
+"REG",
+"TB",
+"PHI",
+235
+],
+[
+"Fred Taylor",
+2000,
+12,
+"REG",
+"JAX",
+"PIT",
+234
+],
+[
+"Tiki Barber",
+2006,
+17,
+"REG",
+"NYG",
+"WAS",
+234
+],
+[
+"Jamaal Charles",
+2012,
+3,
+"REG",
+"KC",
+"NO",
+233
+],
+[
+"Arian Foster",
+2010,
+1,
+"REG",
+"HOU",
+"IND",
+231
+],
+[
+"Josh Jacobs",
+2022,
+12,
+"REG",
+"LV",
+"SEA",
+229
+],
+[
+"Ricky Williams",
+2002,
+13,
+"REG",
+"MIA",
+"BUF",
+228
+],
+[
+"Clinton Portis",
+2002,
+17,
+"REG",
+"DEN",
+"ARI",
+228
+],
+[
+"Chris Johnson",
+2009,
+8,
+"REG",
+"TEN",
+"JAX",
+228
+],
+[
+"Chris Wells",
+2011,
+12,
+"REG",
+"ARI",
+"LA",
+228
+],
+[
+"Jamaal Charles",
+2012,
+16,
+"REG",
+"KC",
+"IND",
+226
+],
+[
+"Leonard Fournette",
+2019,
+4,
+"REG",
+"JAX",
+"DEN",
+225
+],
+[
+"Adrian Peterson",
+2007,
+6,
+"REG",
+"MIN",
+"CHI",
+224
+],
+[
+"Knowshon Moreno",
+2013,
+12,
+"REG",
+"DEN",
+"NE",
+224
+],
+[
+"Willie Parker",
+2006,
+14,
+"REG",
+"PIT",
+"CLE",
+223
+],
+[
+"Marshall Faulk",
+2000,
+17,
+"REG",
+"LA",
+"NO",
+220
+],
+[
+"LaDainian Tomlinson",
+2002,
+13,
+"REG",
+"LAC",
+"DEN",
+220
+],
+[
+"Tiki Barber",
+2005,
+15,
+"REG",
+"NYG",
+"KC",
+220
+],
+[
+"Michael Turner",
+2008,
+1,
+"REG",
+"ATL",
+"DET",
+220
+],
+[
+"Raheem Mostert",
+2019,
+20,
+"POST",
+"SF",
+"GB",
+220
+],
+[
+"Edgerrin James",
+2000,
+7,
+"REG",
+"IND",
+"SEA",
+219
+],
+[
+"Isaiah Crowell",
+2018,
+5,
+"REG",
+"NYJ",
+"DEN",
+219
+],
+[
+"Derrick Henry",
+2022,
+8,
+"REG",
+"TEN",
+"HOU",
+219
+],
+[
+"Jahmyr Gibbs",
+2025,
+12,
+"REG",
+"DET",
+"NYG",
+219
+],
+[
+"Clinton Portis",
+2003,
+14,
+"REG",
+"DEN",
+"KC",
+218
+],
+[
+"Ahman Green",
+2003,
+17,
+"REG",
+"GB",
+"DEN",
+218
+],
+[
+"Jonathan Taylor",
+2024,
+16,
+"REG",
+"IND",
+"TEN",
+218
+],
+[
+"LaDainian Tomlinson",
+2002,
+4,
+"REG",
+"LAC",
+"NE",
+217
+],
+[
+"LeSean McCoy",
+2013,
+14,
+"REG",
+"PHI",
+"DET",
+217
+],
+[
+"Corey Dillon",
+2000,
+14,
+"REG",
+"CIN",
+"ARI",
+216
+],
+[
+"Ricky Williams",
+2002,
+14,
+"REG",
+"MIA",
+"CHI",
+216
+],
+[
+"James Cook",
+2025,
+8,
+"REG",
+"BUF",
+"CAR",
+216
+],
+[
+"Derrick Henry",
+2025,
+17,
+"REG",
+"BAL",
+"GB",
+216
+],
+[
+"Jamal Lewis",
+2007,
+2,
+"REG",
+"CLE",
+"CIN",
+215
+],
+[
+"Derrick Ward",
+2008,
+16,
+"REG",
+"NYG",
+"CAR",
+215
+],
+[
+"Derrick Henry",
+2020,
+14,
+"REG",
+"TEN",
+"JAX",
+215
+],
+[
+"Jay Ajayi",
+2016,
+7,
+"REG",
+"MIA",
+"BUF",
+214
+],
+[
+"Willie Parker",
+2006,
+10,
+"REG",
+"PIT",
+"NO",
+213
+],
+[
+"Frank Gore",
+2006,
+11,
+"REG",
+"SF",
+"SEA",
+212
+],
+[
+"Fred Jackson",
+2009,
+17,
+"REG",
+"BUF",
+"IND",
+212
+],
+[
+"Adrian Peterson",
+2012,
+15,
+"REG",
+"MIN",
+"LA",
+212
+],
+[
+"Derrick Henry",
+2020,
+6,
+"REG",
+"TEN",
+"HOU",
+212
+],
+[
+"Larry Johnson",
+2005,
+11,
+"REG",
+"KC",
+"HOU",
+211
+],
+[
+"Adrian Peterson",
+2013,
+13,
+"REG",
+"MIN",
+"CHI",
+211
+],
+[
+"Derrick Henry",
+2019,
+17,
+"REG",
+"TEN",
+"HOU",
+211
+],
+[
+"Warrick Dunn",
+2000,
+14,
+"REG",
+"TB",
+"DAL",
+210
+],
+[
+"Thomas Jones",
+2009,
+6,
+"REG",
+"NYJ",
+"BUF",
+210
+],
+[
+"Adrian Peterson",
+2012,
+13,
+"REG",
+"MIN",
+"GB",
+210
+],
+[
+"DeAngelo Williams",
+2012,
+17,
+"REG",
+"CAR",
+"NO",
+210
+],
+[
+"Lamar Smith",
+2000,
+18,
+"POST",
+"MIA",
+"IND",
+209
+],
+[
+"Thomas Rawls",
+2015,
+11,
+"REG",
+"SEA",
+"SF",
+209
+],
+[
+"Marshall Faulk",
+2000,
+7,
+"REG",
+"LA",
+"ATL",
+208
+],
+[
+"Michael Turner",
+2008,
+17,
+"REG",
+"ATL",
+"LA",
+208
+],
+[
+"Todd Gurley",
+2018,
+6,
+"REG",
+"LA",
+"DEN",
+208
+],
+[
+"Frank Gore",
+2009,
+2,
+"REG",
+"SF",
+"SEA",
+207
+],
+[
+"Tiki Barber",
+2005,
+8,
+"REG",
+"NYG",
+"WAS",
+206
+],
+[
+"Jonathan Stewart",
+2009,
+16,
+"REG",
+"CAR",
+"NYG",
+206
+],
+[
+"Jay Ajayi",
+2016,
+16,
+"REG",
+"MIA",
+"BUF",
+206
+],
+[
+"Dalvin Cook",
+2020,
+9,
+"REG",
+"MIN",
+"DET",
+206
+],
+[
+"Rico Dowdle",
+2025,
+5,
+"REG",
+"CAR",
+"MIA",
+206
+],
+[
+"Jamal Lewis",
+2003,
+16,
+"REG",
+"BAL",
+"CLE",
+205
+],
+[
+"Matt Forte",
+2011,
+4,
+"REG",
+"CHI",
+"CAR",
+205
+],
+[
+"Dalvin Cook",
+2021,
+14,
+"REG",
+"MIN",
+"PIT",
+205
+],
+[
+"Saquon Barkley",
+2024,
+20,
+"POST",
+"PHI",
+"LA",
+205
+],
+[
+"Jahmyr Gibbs",
+2026,
+12,
+"REG",
+"DET",
+"CHI",
+205
+],
+[
+"Edgerrin James",
+2004,
+11,
+"REG",
+"IND",
+"CHI",
+204
+],
+[
+"Ray Rice",
+2011,
+13,
+"REG",
+"BAL",
+"CLE",
+204
+],
+[
+"Le'Veon Bell",
+2014,
+11,
+"REG",
+"PIT",
+"TEN",
+204
+],
+[
+"Jay Ajayi",
+2016,
+6,
+"REG",
+"MIA",
+"PIT",
+204
+],
+[
+"Curtis Martin",
+2000,
+14,
+"REG",
+"NYJ",
+"IND",
+203
+],
+[
+"Tiki Barber",
+2002,
+17,
+"REG",
+"NYG",
+"PHI",
+203
+],
+[
+"Tiki Barber",
+2005,
+17,
+"REG",
+"NYG",
+"LV",
+203
+],
+[
+"Reggie Bush",
+2011,
+15,
+"REG",
+"MIA",
+"BUF",
+203
+],
+[
+"Adrian Peterson",
+2015,
+10,
+"REG",
+"MIN",
+"LV",
+203
+],
+[
+"De'Von Achane",
+2023,
+3,
+"REG",
+"MIA",
+"DEN",
+203
+],
+[
+"Marshall Faulk",
+2001,
+15,
+"REG",
+"LA",
+"CAR",
+202
+],
+[
+"Rudi Johnson",
+2004,
+12,
+"REG",
+"CIN",
+"CLE",
+202
+],
+[
+"Duce Staley",
+2000,
+1,
+"REG",
+"PHI",
+"DAL",
+201
+],
+[
+"Charlie Garner",
+2000,
+4,
+"REG",
+"SF",
+"DAL",
+201
+],
+[
+"Larry Johnson",
+2005,
+17,
+"REG",
+"KC",
+"CIN",
+201
+],
+[
+"Shaun Alexander",
+2006,
+12,
+"REG",
+"SEA",
+"GB",
+201
+],
+[
+"Ryan Grant",
+2007,
+19,
+"POST",
+"GB",
+"SEA",
+201
+],
+[
+"Jonas Gray",
+2014,
+11,
+"REG",
+"NE",
+"IND",
+201
+],
+[
+"LaDainian Tomlinson",
+2003,
+7,
+"REG",
+"LAC",
+"CLE",
+200
+],
+[
+"Ahmad Bradshaw",
+2012,
+5,
+"REG",
+"NYG",
+"CLE",
+200
+],
+[
+"Alfred Morris",
+2012,
+17,
+"REG",
+"WAS",
+"DAL",
+200
+]
+],
+"rush200_count": 102,
+"rush200_most": [
+[
+"Derrick Henry",
+7
+],
+[
+"Adrian Peterson",
+6
+],
+[
+"Tiki Barber",
+5
+],
+[
+"LaDainian Tomlinson",
+4
+],
+[
+"Jamal Lewis",
+3
+],
+[
+"Jamaal Charles",
+3
+],
+[
+"Jonathan Taylor",
+3
+],
+[
+"Marshall Faulk",
+3
+]
+],
+"pass5td_count": 142,
+"pass5td_most": [
+[
+"Drew Brees",
+11
+],
+[
+"Peyton Manning",
+10
+],
+[
+"Tom Brady",
+10
+],
+[
+"Patrick Mahomes",
+9
+],
+[
+"Ben Roethlisberger",
+7
+],
+[
+"Lamar Jackson",
+6
+],
+[
+"Aaron Rodgers",
+5
+],
+[
+"Matthew Stafford",
+5
+],
+[
+"Russell Wilson",
+5
+],
+[
+"Jared Goff",
+4
+]
+],
+"pass6td": [
+[
+"Drew Brees",
+2015,
+8,
+"REG",
+"NO",
+"NYG",
+7,
+505
+],
+[
+"Peyton Manning",
+2013,
+1,
+"REG",
+"DEN",
+"BAL",
+7,
+462
+],
+[
+"Nick Foles",
+2013,
+9,
+"REG",
+"PHI",
+"LV",
+7,
+406
+],
+[
+"Ben Roethlisberger",
+2014,
+8,
+"REG",
+"PIT",
+"IND",
+6,
+522
+],
+[
+"Matt Flynn",
+2011,
+17,
+"REG",
+"GB",
+"DET",
+6,
+480
+],
+[
+"Patrick Mahomes",
+2018,
+11,
+"REG",
+"KC",
+"LA",
+6,
+478
+],
+[
+"Tua Tagovailoa",
+2022,
+2,
+"REG",
+"MIA",
+"BAL",
+6,
+469
+],
+[
+"Carson Palmer",
+2007,
+2,
+"REG",
+"CIN",
+"CLE",
+6,
+401
+],
+[
+"Tom Brady",
+2009,
+6,
+"REG",
+"NE",
+"TEN",
+6,
+380
+],
+[
+"Tom Brady",
+2011,
+19,
+"POST",
+"NE",
+"DEN",
+6,
+363
+],
+[
+"Drew Brees",
+2009,
+1,
+"REG",
+"NO",
+"DET",
+6,
+358
+],
+[
+"Ryan Fitzpatrick",
+2014,
+13,
+"REG",
+"HOU",
+"TEN",
+6,
+358
+],
+[
+"Tom Brady",
+2007,
+7,
+"REG",
+"NE",
+"MIA",
+6,
+354
+],
+[
+"Mitchell Trubisky",
+2018,
+4,
+"REG",
+"CHI",
+"TB",
+6,
+354
+],
+[
+"Eli Manning",
+2015,
+8,
+"REG",
+"NYG",
+"NO",
+6,
+350
+],
+[
+"Ben Roethlisberger",
+2014,
+9,
+"REG",
+"PIT",
+"BAL",
+6,
+340
+],
+[
+"Aaron Rodgers",
+2012,
+6,
+"REG",
+"GB",
+"HOU",
+6,
+338
+],
+[
+"Patrick Mahomes",
+2018,
+2,
+"REG",
+"KC",
+"PIT",
+6,
+326
+],
+[
+"Aaron Rodgers",
+2014,
+10,
+"REG",
+"GB",
+"CHI",
+6,
+315
+],
+[
+"Peyton Manning",
+2003,
+4,
+"REG",
+"IND",
+"NO",
+6,
+314
+],
+[
+"Brett Favre",
+2008,
+4,
+"REG",
+"NYJ",
+"ARI",
+6,
+289
+],
+[
+"Peyton Manning",
+2004,
+12,
+"REG",
+"IND",
+"DET",
+6,
+236
+]
+]
+},
+"td": [
+[
+"Tom Brady",
+98,
+737
+],
+[
+"Drew Brees",
+74,
+608
+],
+[
+"Joe Flacco",
+74,
+298
+],
+[
+"Russell Wilson",
+72,
+380
+],
+[
+"Matthew Stafford",
+71,
+470
+],
+[
+"Aaron Rodgers",
+66,
+588
+],
+[
+"Ryan Fitzpatrick",
+62,
+223
+],
+[
+"Kirk Cousins",
+62,
+331
+],
+[
+"Matt Ryan",
+59,
+401
+],
+[
+"Eli Manning",
+58,
+384
+],
+[
+"Andy Dalton",
+56,
+261
+],
+[
+"Ryan Tannehill",
+56,
+223
+],
+[
+"Carson Palmer",
+55,
+299
+],
+[
+"Ben Roethlisberger",
+53,
+454
+],
+[
+"Derek Carr",
+53,
+258
+],
+[
+"Carson Wentz",
+52,
+162
+],
+[
+"Alex Smith",
+51,
+213
+],
+[
+"Philip Rivers",
+49,
+441
+],
+[
+"Baker Mayfield",
+49,
+221
+],
+[
+"Peyton Manning",
+47,
+553
+]
+],
+"pairs": {
+"GB-CHI": {
+"t": "Played for both the Bears and the Packers",
+"n": 127
+},
+"DAL-PHI": {
+"t": "Played for both the Cowboys and the Eagles",
+"n": 79
+},
+"PIT-BAL": {
+"t": "Played for both the Ravens and the Steelers",
+"n": 49
+},
+"NE-NYJ": {
+"t": "Played for both the Patriots and the Jets",
+"n": 127
+},
+"KC-LV": {
+"t": "Played for both the Chiefs and the Raiders",
+"n": 99
+},
+"SF-SEA": {
+"t": "Played for both the Seahawks and the 49ers",
+"n": 99
+},
+"DAL-NYG": {
+"t": "Played for both the Cowboys and the Giants",
+"n": 80
+},
+"CHI-MIN": {
+"t": "Played for both the Bears and the Vikings",
+"n": 87
+},
+"GB-MIN": {
+"t": "Played for both the Packers and the Vikings",
+"n": 80
+},
+"DEN-KC": {
+"t": "Played for both the Broncos and the Chiefs",
+"n": 90
+},
+"NE-KC": {
+"t": "Played for both the Chiefs and the Patriots",
+"n": 79
+},
+"BUF-NE": {
+"t": "Played for both the Bills and the Patriots",
+"n": 111
+}
+},
+"rook": [
+[
+"Ezekiel Elliott",
+2016,
+"DAL",
+1631
+],
+[
+"Alfred Morris",
+2012,
+"WAS",
+1613
+],
+[
+"Edgerrin James",
+1999,
+"IND",
+1553
+],
+[
+"Clinton Portis",
+2002,
+"DEN",
+1508
+],
+[
+"Mike Anderson",
+2000,
+"DEN",
+1500
+],
+[
+"Doug Martin",
+2012,
+"TB",
+1454
+],
+[
+"Jamal Lewis",
+2000,
+"BAL",
+1364
+],
+[
+"Adrian Peterson",
+2007,
+"MIN",
+1341
+],
+[
+"Kareem Hunt",
+2017,
+"KC",
+1327
+],
+[
+"Jordan Howard",
+2016,
+"CHI",
+1313
+],
+[
+"Saquon Barkley",
+2018,
+"NYG",
+1307
+],
+[
+"Steve Slaton",
+2008,
+"HOU",
+1282
+],
+[
+"LaDainian Tomlinson",
+2001,
+"LAC",
+1236
+],
+[
+"Matt Forte",
+2008,
+"CHI",
+1231
+],
+[
+"Chris Johnson",
+2008,
+"TEN",
+1228
+],
+[
+"Najee Harris",
+2021,
+"PIT",
+1200
+],
+[
+"Anthony Thomas",
+2001,
+"CHI",
+1183
+],
+[
+"Cadillac Williams",
+2005,
+"TB",
+1178
+],
+[
+"Eddie Lacy",
+2013,
+"GB",
+1178
+],
+[
+"Jonathan Taylor",
+2020,
+"IND",
+1169
+],
+[
+"Olandis Gary",
+1999,
+"DEN",
+1159
+],
+[
+"Josh Jacobs",
+2019,
+"LV",
+1150
+],
+[
+"Kevin Jones",
+2004,
+"DET",
+1133
+],
+[
+"Jeremy Hill",
+2014,
+"CIN",
+1124
+],
+[
+"Bucky Irving",
+2024,
+"TB",
+1122
+],
+[
+"Marshawn Lynch",
+2007,
+"BUF",
+1115
+],
+[
+"Todd Gurley",
+2015,
+"LA",
+1106
+],
+[
+"Dominic Rhodes",
+2001,
+"IND",
+1104
+],
+[
+"Joseph Addai",
+2006,
+"IND",
+1081
+],
+[
+"James Robinson",
+2020,
+"JAX",
+1070
+],
+[
+"Kenneth Walker III",
+2022,
+"SEA",
+1050
+],
+[
+"Leonard Fournette",
+2017,
+"JAX",
+1040
+],
+[
+"Phillip Lindsay",
+2018,
+"DEN",
+1037
+],
+[
+"Tyler Allgeier",
+2022,
+"ATL",
+1035
+],
+[
+"Domanick Williams",
+2003,
+"HOU",
+1031
+],
+[
+"LeGarrette Blount",
+2010,
+"TB",
+1007
+]
+]
+}

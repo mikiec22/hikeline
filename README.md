@@ -40,3 +40,6 @@ Note: scores are submitted by the browser, so a determined cheater could fake on
 ## Game Day schedule
 Game Day mode reads the upcoming NFL schedule. Refresh it with nflverse `schedules/games.csv`:
 `python3 generator/schedule.py games.csv index.html`
+
+## Football Guides
+Static articles in guides/ are built by `python3 -c "import sys;sys.path.insert(0,'generator');import guides_build,guides_content;guides_build.build(guides_content.ARTICLES)"` from generator/guides_content.py + guides_data.json. Also writes sitemap.xml and robots.txt.
