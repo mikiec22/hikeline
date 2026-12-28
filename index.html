@@ -95,7 +95,7 @@ body.home .game,body.home main.play,body.home #resSec{display:none!important}
 .learn h3{font:800 17px Barlow;color:#fff;margin:12px 0 2px}.learn p{margin:0 0 10px}.learn a{color:var(--gold)}.glinks{margin:6px 0 0;padding-left:20px}.glinks li{margin:4px 0}
 </style>
 </head>
-<body>
+<body class="home">
 
 <style>
 header{background:var(--night);color:#fff}
@@ -1155,7 +1155,7 @@ $('backHome').onclick=()=>{if(!$('mDaily').disabled)home()};
 $('drDlg').addEventListener('close',()=>{if(document.body.classList.contains('home'))homeStatus()});
 setInterval(()=>{if(document.body.classList.contains('home'))$('homeCd').textContent=`New games in ${etLeft()} (midnight ET).`},30000);
 setMode(location.hash==='#ballknower'?'bk':(store.get('mode')||'daily'));
-if(location.hash==='#ballknower'&&!CHAL)$('pnum').textContent=$('pnum').textContent;else home();
+if(location.hash==='#ballknower'&&!CHAL)document.body.classList.remove('home');else home();
 initBackend();
 }
 </script>
